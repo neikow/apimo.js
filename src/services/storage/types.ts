@@ -15,6 +15,3 @@ export interface ApiCacheAdapter {
 
 export class CacheExpiredError extends Error {
 }
-
-export class NotInCacheError extends Error {
-}
