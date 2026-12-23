@@ -41,7 +41,8 @@
     "run": "node dist/index.js",
     "test": "vitest run",
     "test-coverage": "vitest run --coverage",
-    "lint": "eslint . --fix",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "type-check": "tsc --noEmit",
     "prepare": "husky"
   },
