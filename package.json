@@ -32,6 +32,9 @@
     "README.md",
     "dist/**/*"
   ],
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "dev": "",
     "gen:api": "npx --yes orval@^8.19.0 --config ./orval.config.ts && node scripts/lenient-zod.mjs",

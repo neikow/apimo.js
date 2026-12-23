@@ -5,6 +5,13 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Changed
+
+- **BREAKING:** Node.js 24 or later is now required (`engines.node`). CI tests
+  Node 24 and 26; Node 20 and 22 are no longer supported.
+
 ## 2.0.1 — 2026-06-26
 
 Fixes runtime response-validation crashes caused by the vendored OpenAPI spec
