@@ -12,16 +12,16 @@
  *
  * OpenAPI spec version: 1.0.0
  */
-import type { RequestArea } from './requestArea';
-import type { RequestAreasItem } from './requestAreasItem';
-import type { RequestCoordinates } from './requestCoordinates';
-import type { RequestEmailing } from './requestEmailing';
-import type { RequestFloor } from './requestFloor';
-import type { RequestLocationsItem } from './requestLocationsItem';
-import type { RequestPrice } from './requestPrice';
-import type { RequestRoomsOperator } from './requestRoomsOperator';
-import type { RequestTagsCustomizedItem } from './requestTagsCustomizedItem';
-import type { RequestView } from './requestView';
+import type { RequestArea } from './requestArea.js';
+import type { RequestAreasItem } from './requestAreasItem.js';
+import type { RequestCoordinates } from './requestCoordinates.js';
+import type { RequestEmailing } from './requestEmailing.js';
+import type { RequestFloor } from './requestFloor.js';
+import type { RequestLocationsItem } from './requestLocationsItem.js';
+import type { RequestPrice } from './requestPrice.js';
+import type { RequestRoomsOperator } from './requestRoomsOperator.js';
+import type { RequestTagsCustomizedItem } from './requestTagsCustomizedItem.js';
+import type { RequestView } from './requestView.js';
 
 /**
  * Contact search request

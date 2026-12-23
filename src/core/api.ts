@@ -1,33 +1,33 @@
 import type { z } from 'zod'
-import type { ApimoRequestContext, RetryConfig } from '../api/mutator'
-import type { CatalogName } from '../consts/catalogs'
-import type { ApiCulture } from '../consts/languages'
-import type { GetCatalogParams, ListAgenciesParams, ListPropertiesParams } from '../generated/client/model'
-import type { CatalogEntry } from '../schemas/common'
-import type { ApiCacheAdapter, CatalogEntryName } from '../services/storage/types'
-import type { DeepPartial } from '../types'
-import type { ApiSearchParams } from '../utils/url'
+import type { ApimoRequestContext, RetryConfig } from '../api/mutator.js'
+import type { CatalogName } from '../consts/catalogs.js'
+import type { ApiCulture } from '../consts/languages.js'
+import type { GetCatalogParams, ListAgenciesParams, ListPropertiesParams } from '../generated/client/model/index.js'
+import type { CatalogEntry } from '../schemas/common.js'
+import type { ApiCacheAdapter, CatalogEntryName } from '../services/storage/types.js'
+import type { DeepPartial } from '../types/index.js'
+import type { ApiSearchParams } from '../utils/url.js'
 import Bottleneck from 'bottleneck'
 import { merge } from 'merge-anything'
-import { apimoRequestContext } from '../api/context'
-import { ApiConfigurationError, ApiResponseValidationError } from '../errors'
+import { apimoRequestContext } from '../api/context.js'
+import { ApiConfigurationError, ApiResponseValidationError } from '../errors/index.js'
 import {
   getCatalog,
   listAgencies,
   listCatalogs,
   listProperties,
   listUsers,
-} from '../generated/client/apimo'
+} from '../generated/client/apimo.js'
 import {
   GetCatalogResponse,
   ListAgenciesResponse,
   ListCatalogsResponse,
   ListPropertiesResponse,
   ListUsersResponse,
-} from '../generated/zod/apimo.zod'
-import { DummyCache } from '../services/storage/dummy.cache'
-import { MemoryCache } from '../services/storage/memory.cache'
-import { CacheExpiredError } from '../services/storage/types'
+} from '../generated/zod/apimo.zod.js'
+import { DummyCache } from '../services/storage/dummy.cache.js'
+import { MemoryCache } from '../services/storage/memory.cache.js'
+import { CacheExpiredError } from '../services/storage/types.js'
 
 /**
  * ApiConfig

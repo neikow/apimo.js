@@ -12,7 +12,7 @@
  *
  * OpenAPI spec version: 1.0.0
  */
-import type { GetUserActions200ActionsItemProperties } from './getUserActions200ActionsItemProperties';
+import type { GetUserActions200ActionsItemProperties } from './getUserActions200ActionsItemProperties.js';
 
 export type GetUserActions200ActionsItem = {
   /** Action ID (returned as string) */

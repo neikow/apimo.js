@@ -12,7 +12,7 @@
  *
  * OpenAPI spec version: 1.0.0
  */
-import type { PropertyPriceEstimation } from './propertyPriceEstimation';
+import type { PropertyPriceEstimation } from './propertyPriceEstimation.js';
 
 /**
  * Property price

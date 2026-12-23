@@ -12,7 +12,7 @@
  *
  * OpenAPI spec version: 1.0.0
  */
-import type { AddPropertyMediaBodyType } from './addPropertyMediaBodyType';
+import type { AddPropertyMediaBodyType } from './addPropertyMediaBodyType.js';
 
 export type AddPropertyMediaBody = {
   /** Your unique reference */

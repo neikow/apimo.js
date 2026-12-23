@@ -12,6 +12,6 @@
  *
  * OpenAPI spec version: 1.0.0
  */
-import type { CatalogEntryItem } from './catalogEntryItem';
+import type { CatalogEntryItem } from './catalogEntryItem.js';
 
 export type CatalogEntry = CatalogEntryItem[];

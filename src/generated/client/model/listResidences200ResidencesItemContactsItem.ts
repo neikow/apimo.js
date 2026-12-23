@@ -12,7 +12,7 @@
  *
  * OpenAPI spec version: 1.0.0
  */
-import type { ListResidences200ResidencesItemContactsItemProperty } from './listResidences200ResidencesItemContactsItemProperty';
+import type { ListResidences200ResidencesItemContactsItemProperty } from './listResidences200ResidencesItemContactsItemProperty.js';
 
 export type ListResidences200ResidencesItemContactsItem = {
   /** Contact ID */

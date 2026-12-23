@@ -12,8 +12,8 @@
  *
  * OpenAPI spec version: 1.0.0
  */
-import type { Lead } from './lead';
-import type { PaginatedResponse } from './paginatedResponse';
+import type { Lead } from './lead.js';
+import type { PaginatedResponse } from './paginatedResponse.js';
 
 export type ListLeads200 = PaginatedResponse & {
   leads?: Lead[];

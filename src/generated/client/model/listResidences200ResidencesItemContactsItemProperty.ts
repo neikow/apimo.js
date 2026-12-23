@@ -12,7 +12,7 @@
  *
  * OpenAPI spec version: 1.0.0
  */
-import type { ListResidences200ResidencesItemContactsItemPropertyFloor } from './listResidences200ResidencesItemContactsItemPropertyFloor';
+import type { ListResidences200ResidencesItemContactsItemPropertyFloor } from './listResidences200ResidencesItemContactsItemPropertyFloor.js';
 
 /**
  * Property associated with the contact in the residence

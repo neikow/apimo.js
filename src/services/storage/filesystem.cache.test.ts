@@ -1,12 +1,12 @@
-import type { CatalogName } from '../../consts/catalogs'
-import type { ApiCulture } from '../../consts/languages'
+import type { CatalogName } from '../../consts/catalogs.js'
+import type { ApiCulture } from '../../consts/languages.js'
 import { existsSync, mkdirSync, rmSync } from 'node:fs'
 import { readFile, writeFile } from 'node:fs/promises'
 import * as os from 'node:os'
 import * as path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { FilesystemCache } from './filesystem.cache'
-import { CacheExpiredError } from './types'
+import { FilesystemCache } from './filesystem.cache.js'
+import { CacheExpiredError } from './types.js'
 
 describe('cache - Filesystem', () => {
   let tempDir: string

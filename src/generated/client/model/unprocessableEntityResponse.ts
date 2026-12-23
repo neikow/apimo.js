@@ -12,7 +12,7 @@
  *
  * OpenAPI spec version: 1.0.0
  */
-import type { UnprocessableEntityResponseErrors } from './unprocessableEntityResponseErrors';
+import type { UnprocessableEntityResponseErrors } from './unprocessableEntityResponseErrors.js';
 
 export type UnprocessableEntityResponse = {
   message?: string;

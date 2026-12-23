@@ -4,8 +4,8 @@ import {
   ApiRetryExhaustedError,
   isRetryable,
   throwForStatus,
-} from '../errors'
-import { apimoRequestContext } from './context'
+} from '../errors/index.js'
+import { apimoRequestContext } from './context.js'
 
 /**
  * Back-off strategy applied between retry attempts.

@@ -1,5 +1,5 @@
-import type { ApiCulture } from '../consts/languages'
-import type { LACK_OF_DOCUMENTATION } from '../types'
+import type { ApiCulture } from '../consts/languages.js'
+import type { LACK_OF_DOCUMENTATION } from '../types/index.js'
 
 export interface ApiSearchParams {
   culture?: ApiCulture

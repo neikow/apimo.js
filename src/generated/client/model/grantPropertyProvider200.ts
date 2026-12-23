@@ -12,7 +12,7 @@
  *
  * OpenAPI spec version: 1.0.0
  */
-import type { GrantPropertyProvider200ProvidersItem } from './grantPropertyProvider200ProvidersItem';
+import type { GrantPropertyProvider200ProvidersItem } from './grantPropertyProvider200ProvidersItem.js';
 
 export type GrantPropertyProvider200 = {
   providers?: GrantPropertyProvider200ProvidersItem[];

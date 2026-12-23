@@ -1,6 +1,6 @@
-import type { CatalogName } from '../../consts/catalogs'
-import type { ApiCulture } from '../../consts/languages'
-import type { CatalogEntry } from '../../schemas/common'
+import type { CatalogName } from '../../consts/catalogs.js'
+import type { ApiCulture } from '../../consts/languages.js'
+import type { CatalogEntry } from '../../schemas/common.js'
 
 export interface CatalogEntryName {
   name: string

@@ -12,7 +12,7 @@
  *
  * OpenAPI spec version: 1.0.0
  */
-import type { ListPropertyProvidersStep } from './listPropertyProvidersStep';
+import type { ListPropertyProvidersStep } from './listPropertyProvidersStep.js';
 
 export type ListPropertyProvidersParams = {
 /**

@@ -12,9 +12,9 @@
  *
  * OpenAPI spec version: 1.0.0
  */
-import type { ListResidences200ResidencesItemCity } from './listResidences200ResidencesItemCity';
-import type { ListResidences200ResidencesItemContactsItem } from './listResidences200ResidencesItemContactsItem';
-import type { ListResidences200ResidencesItemDistrict } from './listResidences200ResidencesItemDistrict';
+import type { ListResidences200ResidencesItemCity } from './listResidences200ResidencesItemCity.js';
+import type { ListResidences200ResidencesItemContactsItem } from './listResidences200ResidencesItemContactsItem.js';
+import type { ListResidences200ResidencesItemDistrict } from './listResidences200ResidencesItemDistrict.js';
 
 /**
  * Residence or building

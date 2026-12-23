@@ -12,8 +12,8 @@
  *
  * OpenAPI spec version: 1.0.0
  */
-import type { ListContracts200ContractsItem } from './listContracts200ContractsItem';
-import type { PaginatedResponse } from './paginatedResponse';
+import type { ListContracts200ContractsItem } from './listContracts200ContractsItem.js';
+import type { PaginatedResponse } from './paginatedResponse.js';
 
 export type ListContracts200 = PaginatedResponse & {
   contracts?: ListContracts200ContractsItem[];

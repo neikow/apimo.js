@@ -1,5 +1,5 @@
 import type { MockedFunction } from 'vitest'
-import type { ApimoRequestContext } from './mutator'
+import type { ApimoRequestContext } from './mutator.js'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   ApiBadRequestError,
@@ -12,9 +12,9 @@ import {
   ApiRetryExhaustedError,
   ApiServerError,
   ApiUnauthorizedError,
-} from '../errors'
-import { apimoRequestContext } from './context'
-import { customFetch, retryInternals } from './mutator'
+} from '../errors/index.js'
+import { apimoRequestContext } from './context.js'
+import { customFetch, retryInternals } from './mutator.js'
 
 const mockFetch = vi.fn() as MockedFunction<typeof fetch>
 

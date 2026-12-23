@@ -12,7 +12,7 @@
  *
  * OpenAPI spec version: 1.0.0
  */
-import type { GrantPropertyProviderBodyStep } from './grantPropertyProviderBodyStep';
+import type { GrantPropertyProviderBodyStep } from './grantPropertyProviderBodyStep.js';
 
 export type GrantPropertyProviderBody = {
   /** Unique reference of the partner portal */

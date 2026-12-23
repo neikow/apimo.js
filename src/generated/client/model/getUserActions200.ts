@@ -12,8 +12,8 @@
  *
  * OpenAPI spec version: 1.0.0
  */
-import type { GetUserActions200ActionsItem } from './getUserActions200ActionsItem';
-import type { PaginatedResponse } from './paginatedResponse';
+import type { GetUserActions200ActionsItem } from './getUserActions200ActionsItem.js';
+import type { PaginatedResponse } from './paginatedResponse.js';
 
 export type GetUserActions200 = PaginatedResponse & {
   actions?: GetUserActions200ActionsItem[];

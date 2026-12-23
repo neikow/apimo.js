@@ -12,8 +12,8 @@
  *
  * OpenAPI spec version: 1.0.0
  */
-import type { PaginatedResponse } from './paginatedResponse';
-import type { Property } from './property';
+import type { PaginatedResponse } from './paginatedResponse.js';
+import type { Property } from './property.js';
 
 export type ListProperties200 = PaginatedResponse & {
   properties?: Property[];

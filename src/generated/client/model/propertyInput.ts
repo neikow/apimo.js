@@ -12,16 +12,16 @@
  *
  * OpenAPI spec version: 1.0.0
  */
-import type { PropertyInputAgreement } from './propertyInputAgreement';
-import type { PropertyInputArea } from './propertyInputArea';
-import type { PropertyInputAreasItem } from './propertyInputAreasItem';
-import type { PropertyInputConstruction } from './propertyInputConstruction';
-import type { PropertyInputFloor } from './propertyInputFloor';
-import type { PropertyInputHeating } from './propertyInputHeating';
-import type { PropertyInputPrice } from './propertyInputPrice';
-import type { PropertyInputRegulationsItem } from './propertyInputRegulationsItem';
-import type { PropertyInputView } from './propertyInputView';
-import type { PropertyInputWater } from './propertyInputWater';
+import type { PropertyInputAgreement } from './propertyInputAgreement.js';
+import type { PropertyInputArea } from './propertyInputArea.js';
+import type { PropertyInputAreasItem } from './propertyInputAreasItem.js';
+import type { PropertyInputConstruction } from './propertyInputConstruction.js';
+import type { PropertyInputFloor } from './propertyInputFloor.js';
+import type { PropertyInputHeating } from './propertyInputHeating.js';
+import type { PropertyInputPrice } from './propertyInputPrice.js';
+import type { PropertyInputRegulationsItem } from './propertyInputRegulationsItem.js';
+import type { PropertyInputView } from './propertyInputView.js';
+import type { PropertyInputWater } from './propertyInputWater.js';
 
 /**
  * Request body to create/update a property (POST/PUT). Contains ONLY the fields accepted for writing according to the official Apimo documentation — distinct from the Property schema used for reading (GET).

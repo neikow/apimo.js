@@ -18,13 +18,18 @@
  *     API sends `null` for "no value". Every `.optional()` becomes `.nullish()`
  *     so `null` is accepted and preserved as `null` (not coerced to `0`/`""`).
  *
+ * It also adds the `.js` extensions that Node's ESM resolution requires to the
+ * relative imports of all generated files.
+ *
  * The transform is deterministic and idempotent against a fresh orval run, so
  * regenerating (`yarn gen:api`) always reproduces the committed output.
  */
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const ZOD_FILE = fileURLToPath(new URL('../src/generated/zod/apimo.zod.ts', import.meta.url))
+const GENERATED_DIR = fileURLToPath(new URL('../src/generated', import.meta.url))
+const ZOD_FILE = join(GENERATED_DIR, 'zod/apimo.zod.ts')
 
 const TRANSFORMS = [
   // 1. Dates → lenient strings (API format is not ISO 8601).
@@ -58,3 +63,31 @@ if (output !== original) {
 else {
   console.info('No changes applied (already lenient?).')
 }
+
+/** Resolves an extensionless relative specifier to the file Node would need. */
+function withExtension(file, specifier) {
+  if (specifier.endsWith('.js')) {
+    return specifier
+  }
+  const target = resolve(dirname(file), specifier)
+  const isDirectory = statSync(target, { throwIfNoEntry: false })?.isDirectory()
+  return isDirectory ? `${specifier}/index.js` : `${specifier}.js`
+}
+
+let patched = 0
+for (const entry of readdirSync(GENERATED_DIR, { recursive: true })) {
+  if (!entry.endsWith('.ts')) {
+    continue
+  }
+  const file = join(GENERATED_DIR, entry)
+  const source = readFileSync(file, 'utf8')
+  const result = source.replaceAll(
+    /(\bfrom\s+)(['"])(\.{1,2}\/[^'"]+)\2/g,
+    (_, from, quote, specifier) => `${from}${quote}${withExtension(file, specifier)}${quote}`,
+  )
+  if (result !== source) {
+    writeFileSync(file, result)
+    patched++
+  }
+}
+console.info(`Added import extensions in ${patched} generated files.`)

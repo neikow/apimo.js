@@ -12,8 +12,8 @@
  *
  * OpenAPI spec version: 1.0.0
  */
-import type { ListRequestCrossings200CrossingsItem } from './listRequestCrossings200CrossingsItem';
-import type { PaginatedResponse } from './paginatedResponse';
+import type { ListRequestCrossings200CrossingsItem } from './listRequestCrossings200CrossingsItem.js';
+import type { PaginatedResponse } from './paginatedResponse.js';
 
 export type ListRequestCrossings200 = PaginatedResponse & {
   crossings?: ListRequestCrossings200CrossingsItem[];

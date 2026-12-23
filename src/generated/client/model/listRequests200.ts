@@ -12,8 +12,8 @@
  *
  * OpenAPI spec version: 1.0.0
  */
-import type { PaginatedResponse } from './paginatedResponse';
-import type { Request } from './request';
+import type { PaginatedResponse } from './paginatedResponse.js';
+import type { Request } from './request.js';
 
 export type ListRequests200 = PaginatedResponse & {
   requests?: Request[];

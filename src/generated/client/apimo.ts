@@ -79,9 +79,9 @@ import type {
   UploadPropertyPictureBody,
   UpsertPropertyComment200,
   UpsertPropertyCommentBody
-} from './model';
+} from './model/index.js';
 
-import { customFetch } from '../../api/mutator';
+import { customFetch } from '../../api/mutator.js';
 export type listCatalogsResponse200 = {
   data: CatalogList
   status: 200

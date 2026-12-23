@@ -12,8 +12,8 @@
  *
  * OpenAPI spec version: 1.0.0
  */
-import type { Agency } from './agency';
-import type { PaginatedResponse } from './paginatedResponse';
+import type { Agency } from './agency.js';
+import type { PaginatedResponse } from './paginatedResponse.js';
 
 export type ListAgencies200 = PaginatedResponse & {
   agencies?: Agency[];

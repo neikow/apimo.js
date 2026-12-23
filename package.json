@@ -1,5 +1,6 @@
 {
   "name": "apimo.js",
+  "type": "module",
   "version": "2.0.1",
   "description": "A wrapper for the Apimo API with catalog caching for building custom Real Estate website using their technologies.",
   "author": "Vitaly Lysen <vitaly@lysen.dev> (https://lysen.dev)",
@@ -20,8 +21,7 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.js"
+      "default": "./dist/index.js"
     }
   },
   "main": "./dist/index.js",
@@ -36,13 +36,14 @@
     "node": ">=24"
   },
   "scripts": {
-    "gen:api": "npx --yes orval@^8.19.0 --config ./orval.config.ts && node scripts/lenient-zod.mjs",
+    "gen:api": "npx --yes orval@8.19.0 --config ./orval.config.ts && node scripts/lenient-zod.mjs",
     "build": "tsc",
     "run": "node dist/index.js",
     "test": "vitest run",
     "test-coverage": "vitest run --coverage",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "test-package": "node scripts/test-package.mjs",
     "type-check": "tsc --noEmit",
     "prepare": "husky"
   },

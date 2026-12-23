@@ -38,3 +38,9 @@ jobs:
 
       - name: Run test coverage
         run: yarn test-coverage
+
+      - name: Build package
+        run: yarn build
+
+      - name: Check that the package can be imported
+        run: yarn test-package

@@ -1,14 +1,14 @@
 import type { MockedFunction } from 'vitest'
-import type { ApiCulture } from '../consts/languages'
+import type { ApiCulture } from '../consts/languages.js'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   ApiConfigurationError,
   ApimoError,
   ApiResponseValidationError,
-} from '../errors'
-import { DummyCache } from '../services/storage/dummy.cache'
-import { MemoryCache } from '../services/storage/memory.cache'
-import { Apimo, DEFAULT_BASE_URL } from './api'
+} from '../errors/index.js'
+import { DummyCache } from '../services/storage/dummy.cache.js'
+import { MemoryCache } from '../services/storage/memory.cache.js'
+import { Apimo, DEFAULT_BASE_URL } from './api.js'
 
 const mockFetch = vi.fn() as MockedFunction<typeof fetch>
 
