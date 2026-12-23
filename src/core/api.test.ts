@@ -218,6 +218,70 @@ describe('apimo', () => {
     })
   })
 
+  describe('partially invalid responses (validateResponse: warn)', () => {
+    beforeEach(() => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+    })
+
+    afterEach(() => {
+      vi.restoreAllMocks()
+    })
+
+    function mockProperties(properties: unknown[], fields: object = {}) {
+      mockFetch.mockResolvedValue(makeMockResponse({ json: () => ({ total_items: '9', properties, ...fields }) }))
+    }
+
+    it('accepts stringified and unlisted enum values', async () => {
+      mockProperties([{ type: '1', subtype: 117, rooms: '3' }])
+
+      const result = await makeApi({ validateResponse: 'error' }).fetchProperties(1)
+
+      expect(result.properties).toEqual([{ type: 1, subtype: 117, rooms: 3 }])
+    })
+
+    it('reads empty strings as null, including in fields the spec marks nullable', async () => {
+      mockProperties([{ rooms: '', parent: '', price: { fees: '' }, area: { total: '' } }])
+
+      const result = await makeApi({ validateResponse: 'error' }).fetchProperties(1)
+
+      expect(result.properties).toEqual([{ rooms: null, parent: null, price: { fees: null }, area: { total: null } }])
+    })
+
+    it('keeps only the invalid list items raw, in their original order', async () => {
+      mockProperties([{ id: '1' }, { id: 'bad', rooms: '3' }, { id: '3' }, { id: {} }, { id: '5' }])
+
+      const result = await makeApi().fetchProperties(1)
+
+      expect(result).toEqual({
+        total_items: 9,
+        properties: [{ id: 1 }, { id: 'bad', rooms: '3' }, { id: 3 }, { id: {} }, { id: 5 }],
+      })
+      expect(console.warn).toHaveBeenCalledOnce()
+    })
+
+    it('keeps an invalid top-level field raw without affecting the list', async () => {
+      mockProperties([{ id: '1' }], { timestamp: 'bad' })
+
+      const result = await makeApi().fetchProperties(1)
+
+      expect(result).toEqual({ total_items: 9, timestamp: 'bad', properties: [{ id: 1 }] })
+    })
+
+    it('isolates invalid items of a top-level array', async () => {
+      mockFetch.mockResolvedValue(makeMockResponse({ json: () => [{ id: 'bad', name: 'A' }, { id: '2', name: 'B' }] }))
+
+      const result = await makeApi().fetchCatalog('property_type')
+
+      expect(result).toEqual([{ id: 'bad', name: 'A' }, { id: 2, name: 'B' }])
+    })
+
+    it('returns a payload of an unexpected type unchanged', async () => {
+      mockFetch.mockResolvedValue(makeMockResponse({ json: () => 'nope' }))
+
+      expect(await makeApi().fetchProperties(1)).toBe('nope')
+    })
+  })
+
   describe('fetchCatalogs', () => {
     it('returns the catalog list', async () => {
       mockFetch.mockResolvedValue(makeMockResponse({

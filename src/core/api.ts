@@ -28,6 +28,7 @@ import {
 import { DummyCache } from '../services/storage/dummy.cache.js'
 import { MemoryCache } from '../services/storage/memory.cache.js'
 import { CacheExpiredError } from '../services/storage/types.js'
+import { salvage } from './salvage.js'
 
 /**
  * ApiConfig
@@ -63,7 +64,8 @@ export interface AdditionalConfig {
    * the known divergences, but unforeseen drift should not hard-crash a caller.
    *
    * - `'error'` — throw {@link ApiResponseValidationError} (strictest).
-   * - `'warn'`  — log the issues and return the raw payload (default).
+   * - `'warn'`  — log the issues and return the list items and top-level fields
+   *   that failed as the API sent them, and the rest validated (default).
    * - `'off'`   — skip validation entirely.
    */
   validateResponse: 'error' | 'warn' | 'off'
@@ -243,8 +245,8 @@ export class Apimo {
    * Validates a response body against a generated Zod schema.
    *
    * Behaviour on failure depends on {@link AdditionalConfig.validateResponse};
-   * see that field for the rationale (spec drift). On `'warn'`/`'off'` the raw
-   * payload is returned so a caller is never hard-crashed by spec divergence.
+   * see that field for the rationale (spec drift). `'warn'` and `'off'` never
+   * throw, so a caller is never hard-crashed by spec divergence.
    */
   private parse<S extends z.ZodTypeAny>(schema: S, response: { data: unknown }, label: string): z.infer<S> {
     if (this.config.validateResponse === 'off') {
@@ -260,8 +262,8 @@ export class Apimo {
       throw new ApiResponseValidationError(label, result.error)
     }
 
-    // 'warn': surface the divergence but keep the sync running with raw data.
+    // 'warn': surface the divergence, but keep whatever part of the data is valid.
     console.warn(new ApiResponseValidationError(label, result.error).message)
-    return response.data as z.infer<S>
+    return salvage(schema, response.data, result.error) as z.infer<S>
   }
 }
