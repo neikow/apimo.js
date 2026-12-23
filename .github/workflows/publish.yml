@@ -6,16 +6,19 @@ on:
       - 'v*'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '24'
           cache: yarn
@@ -38,16 +41,28 @@ jobs:
 
     environment: Deploy
 
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing and provenance
+
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '24'
-          cache: yarn
           registry-url: 'https://registry.npmjs.org'
+
+      - name: Check that the tag matches the package version
+        if: github.ref_type == 'tag'
+        run: |
+          version="v$(node -p 'require("./package.json").version')"
+          if [ "$GITHUB_REF_NAME" != "$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $version"
+            exit 1
+          fi
 
       - name: Install dependencies
         run: yarn install --frozen-lockfile
@@ -55,36 +70,13 @@ jobs:
       - name: Build package
         run: yarn build
 
-      - name: Check build output
-        run: |
-          if [ ! -d "dist" ]; then
-            echo "Build failed: dist directory not found"
-            exit 1
-          fi
-          echo "Build successful. Contents:"
-          ls -la dist/
-          echo "Checking for TypeScript definitions:"
-          find dist -name "*.d.ts" | head -5
+      - name: Pack
+        run: npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP"
 
-      - name: Clean workspace for publishing
-        run: |
-          # Remove development files and directories not needed for NPM
-          rm -rf src/
-          rm -rf coverage/
-          rm -rf cache/
-          rm -rf .git/
-          rm -rf .github/
-          rm -rf .idea/
-          rm -f .env
-          rm -f .gitignore
-          rm -f eslint.config.mjs
-          rm -f tsconfig.json
-          rm -f vitest.config.ts
-          rm -f yarn.lock
-          echo "Cleaned workspace. Remaining files:"
-          ls -la
+      - name: Check that the package can be imported
+        run: node scripts/test-package.mjs "$RUNNER_TEMP"/*.tgz
 
+      # Authenticates through npm trusted publishing (OIDC), which also generates
+      # provenance. Requires this workflow to be registered on npmjs.com.
       - name: Publish to NPM
-        run: npm publish --access public --ignore-scripts
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish "$RUNNER_TEMP"/*.tgz --access public --ignore-scripts
