@@ -87,7 +87,11 @@ export interface RequestOptions {
   signal?: AbortSignal
 }
 
-export const DEFAULT_ADDITIONAL_CONFIG: AdditionalConfig = {
+/**
+ * The default config. It has no cache adapter, because each client creates its
+ * own `MemoryCache` unless one is provided.
+ */
+export const DEFAULT_ADDITIONAL_CONFIG: Omit<AdditionalConfig, 'catalogs'> & { catalogs: { cache: { active: boolean } } } = {
   baseUrl: DEFAULT_BASE_URL,
   culture: 'en',
   retry: {
@@ -100,7 +104,6 @@ export const DEFAULT_ADDITIONAL_CONFIG: AdditionalConfig = {
   catalogs: {
     cache: {
       active: true,
-      adapter: new MemoryCache(),
     },
   },
   validateResponse: 'warn',
@@ -111,6 +114,8 @@ export class Apimo {
   readonly cache: ApiCacheAdapter
   readonly limiter: Bottleneck
   private readonly authHeader: string
+  /** Catalog requests in progress, so that concurrent cache misses share one request. */
+  private readonly pendingCatalogs = new Map<string, Promise<CatalogEntry[]>>()
 
   constructor(
     // The site identifier, in a string of numbers format. You can request yours by contacting Apimo.net customer service.
@@ -118,7 +123,7 @@ export class Apimo {
     // The secret token for API authentication
     token: string,
     // Additional config, to tweak how the API is handled
-    config: DeepPartial<AdditionalConfig> = DEFAULT_ADDITIONAL_CONFIG,
+    config: DeepPartial<AdditionalConfig> = {},
   ) {
     if (!provider || provider.trim() === '') {
       throw new ApiConfigurationError('provider must be a non-empty string.')
@@ -128,11 +133,18 @@ export class Apimo {
     }
 
     // An option explicitly set to `undefined` keeps its default.
-    this.config = mergeAndCompare(
+    const merged = mergeAndCompare(
       (defaultValue, value) => value === undefined ? defaultValue : value,
       DEFAULT_ADDITIONAL_CONFIG,
       config,
     ) as AdditionalConfig
+    // The merge can return the nested default objects themselves, so build new ones
+    // rather than assigning the adapter to them.
+    const { cache } = merged.catalogs
+    this.config = {
+      ...merged,
+      catalogs: { ...merged.catalogs, cache: { ...cache, adapter: cache.adapter ?? new MemoryCache() } },
+    }
 
     if (!this.config.baseUrl || this.config.baseUrl.trim() === '') {
       throw new ApiConfigurationError('baseUrl must be a non-empty string.')
@@ -172,7 +184,7 @@ export class Apimo {
   /** Retrieve the entries of a single catalog (e.g. `property_type`). */
   public async fetchCatalog(catalogName: CatalogName, options?: Pick<ApiSearchParams, 'culture'> & RequestOptions) {
     const params: GetCatalogParams = { culture: options?.culture ?? this.config.culture }
-    const response = await this.run(() => getCatalog(catalogName, params, { signal: options?.signal }))
+    const response = await this.run(() => getCatalog(encodeURIComponent(catalogName), params, { signal: options?.signal }))
     return this.parse(GetCatalogResponse, response, `/catalogs/${catalogName}`)
   }
 
@@ -198,25 +210,27 @@ export class Apimo {
   // Catalog cache helpers
   // ---------------------------------------------------------------------------
 
-  public async populateCache(catalogName: CatalogName, culture: ApiCulture): Promise<void>
+  /**
+   * Fetches a catalog from the API and stores it in the cache. Returns its
+   * entries, or the name of a single entry when `id` is given.
+   */
+  public async populateCache(catalogName: CatalogName, culture: ApiCulture): Promise<CatalogEntry[]>
   public async populateCache(catalogName: CatalogName, culture: ApiCulture, id: number): Promise<CatalogEntryName | null>
-  public async populateCache(catalogName: CatalogName, culture: ApiCulture, id?: number): Promise<void | CatalogEntryName | null> {
-    const catalog = await this.fetchCatalog(catalogName, { culture })
-    const entries: CatalogEntry[] = catalog
-      .filter((entry): entry is typeof entry & { id: number, name: string } => entry.id != null && entry.name != null)
-      .map(entry => ({
-        id: entry.id,
-        name: entry.name,
-        name_plurial: entry.name_plurial ?? undefined,
-        culture: entry.culture ?? undefined,
-      }))
-
-    await this.cache.setEntries(catalogName, culture, entries)
-
-    if (id !== undefined) {
-      const found = entries.find(entry => entry.id === id)
-      return found ? { name: found.name, namePlural: found.name_plurial } : null
+  public async populateCache(catalogName: CatalogName, culture: ApiCulture, id?: number): Promise<CatalogEntry[] | CatalogEntryName | null> {
+    const key = `${catalogName}.${culture}`
+    let pending = this.pendingCatalogs.get(key)
+    if (!pending) {
+      pending = this.loadCatalog(catalogName, culture).finally(() => this.pendingCatalogs.delete(key))
+      this.pendingCatalogs.set(key, pending)
     }
+    const entries = await pending
+
+    if (id === undefined) {
+      // Copied because concurrent callers share the same result.
+      return entries.map(entry => ({ ...entry }))
+    }
+    const found = entries.find(entry => entry.id === id)
+    return found ? { name: found.name, namePlural: found.name_plurial } : null
   }
 
   /** Returns a catalog's entries, populating the cache from the API on a miss. */
@@ -226,9 +240,20 @@ export class Apimo {
       return await this.cache.getEntries(catalogName, culture)
     }
     catch (e) {
+      if (!(e instanceof CacheExpiredError)) {
+        throw e
+      }
+    }
+
+    const entries = await this.populateCache(catalogName, culture)
+    try {
+      // Read back so that a miss returns the same shape as a hit.
+      return await this.cache.getEntries(catalogName, culture)
+    }
+    catch (e) {
       if (e instanceof CacheExpiredError) {
-        await this.populateCache(catalogName, culture)
-        return this.cache.getEntries(catalogName, culture)
+        // The adapter does not retain entries, e.g. `DummyCache`.
+        return entries
       }
       throw e
     }
@@ -251,6 +276,22 @@ export class Apimo {
   // ---------------------------------------------------------------------------
   // Internals
   // ---------------------------------------------------------------------------
+
+  /** Fetches a catalog and writes it to the cache. */
+  private async loadCatalog(catalogName: CatalogName, culture: ApiCulture): Promise<CatalogEntry[]> {
+    const catalog = await this.fetchCatalog(catalogName, { culture })
+    const entries: CatalogEntry[] = catalog
+      .filter((entry): entry is typeof entry & { id: number, name: string } => entry.id != null && entry.name != null)
+      .map(entry => ({
+        id: entry.id,
+        name: entry.name,
+        name_plurial: entry.name_plurial ?? undefined,
+        culture: entry.culture ?? undefined,
+      }))
+
+    await this.cache.setEntries(catalogName, culture, entries)
+    return entries
+  }
 
   /** Per-instance context handed to the generated client's custom mutator. */
   private get requestContext(): ApimoRequestContext {

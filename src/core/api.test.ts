@@ -43,13 +43,11 @@ function makeMockResponse(config?: ResponseMockerConfig): Response {
 }
 
 /**
- * Builds an Apimo client with retries disabled and a fresh cache, so tests
- * don't share the module-level MemoryCache held by DEFAULT_ADDITIONAL_CONFIG.
+ * Builds an Apimo client with retries disabled.
  */
 function makeApi(overrides: Record<string, unknown> = {}) {
   return new Apimo(PROVIDER, TOKEN, {
     retry: { attempts: 1 },
-    catalogs: { cache: { adapter: new MemoryCache() } },
     ...overrides,
   })
 }
@@ -122,6 +120,10 @@ describe('apimo', () => {
         catalogs: { cache: { active: undefined, adapter: undefined } },
       })
       expect(api.config).toStrictEqual(new Apimo(PROVIDER, TOKEN).config)
+    })
+
+    it('gives each client its own default cache', () => {
+      expect(new Apimo(PROVIDER, TOKEN).cache).not.toBe(new Apimo(PROVIDER, TOKEN).cache)
     })
 
     it.each([-1, Number.NaN, Number.POSITIVE_INFINITY])('throws ApiConfigurationError for timeoutMs %s', (timeoutMs) => {
@@ -340,6 +342,66 @@ describe('apimo', () => {
       const entries = await makeApi().getCatalogEntries('property_type', { culture: 'en' })
       expect(entries).toEqual([{ id: 1, name: 'Apartment', name_plurial: 'Apartments', culture: undefined }])
       expect(mockFetch).toHaveBeenCalledTimes(1)
+    })
+
+    it.each([
+      ['caching is disabled', { active: false }],
+      ['the adapter is a DummyCache', { adapter: new DummyCache() }],
+    ])('getCatalogEntries returns the fetched entries when %s', async (_label, cache) => {
+      mockFetch.mockResolvedValue(makeMockResponse({ json: () => [{ id: 1, name: 'Apartment' }] }))
+
+      const entries = await makeApi({ catalogs: { cache } }).getCatalogEntries('property_type')
+
+      expect(entries).toEqual([{ id: 1, name: 'Apartment' }])
+      expect(mockFetch).toHaveBeenCalledTimes(1)
+    })
+
+    it('getCatalogEntries returns the same shape on a miss and on a hit', async () => {
+      mockFetch.mockResolvedValue(makeMockResponse({ json: () => [{ id: 1, culture: 'en', name: 'Apartment' }] }))
+      const api = makeApi()
+
+      const miss = await api.getCatalogEntries('property_type')
+      const hit = await api.getCatalogEntries('property_type')
+
+      expect(miss).toStrictEqual(hit)
+      expect(mockFetch).toHaveBeenCalledTimes(1)
+    })
+
+    it('shares one request between concurrent lookups of the same catalog', async () => {
+      mockFetch.mockResolvedValue(makeMockResponse({ json: () => [{ id: 1, name: 'Apartment' }] }))
+      const api = makeApi()
+
+      const lookups: Promise<unknown>[] = []
+      for (let i = 0; i < 30; i++) {
+        lookups.push(api.getCatalogEntry('property_type', 1))
+      }
+      const names = await Promise.all(lookups)
+      expect(names).toEqual(Array.from({ length: 30 }).fill({ name: 'Apartment', namePlural: undefined }))
+      expect(mockFetch).toHaveBeenCalledTimes(1)
+
+      await Promise.all([
+        api.getCatalogEntry('property_type', 1, { culture: 'fr' }),
+        api.getCatalogEntry('property_status', 1),
+      ])
+      expect(mockFetch).toHaveBeenCalledTimes(3)
+    })
+
+    it('sends a new request after a shared one fails', async () => {
+      mockFetch.mockResolvedValueOnce(makeMockResponse({ ok: false, status: 404 }))
+      const api = makeApi()
+
+      const results = await Promise.allSettled([api.getCatalogEntry('tags', 1), api.getCatalogEntry('tags', 1)])
+      expect(results.map(result => result.status)).toEqual(['rejected', 'rejected'])
+      expect(mockFetch).toHaveBeenCalledTimes(1)
+
+      mockFetch.mockResolvedValue(makeMockResponse({ json: () => [{ id: 1, name: 'Tag' }] }))
+      expect(await api.getCatalogEntry('tags', 1)).toEqual({ name: 'Tag', namePlural: undefined })
+    })
+
+    it('encodes catalog names in the request path', async () => {
+      mockFetch.mockResolvedValue(makeMockResponse({ json: () => [] }))
+      await makeApi().fetchCatalog('../agencies')
+      expect(mockFetch.mock.calls[0][0]).toContain('/catalogs/..%2Fagencies')
     })
   })
 })

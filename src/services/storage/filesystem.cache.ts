@@ -133,6 +133,7 @@ export class FilesystemCache implements ApiCacheAdapter {
   }
 
   private getCacheFileName(catalogName: CatalogName, culture: ApiCulture) {
-    return `${catalogName}-${culture}.json`
+    // Encoded because any string is a valid catalog name, including one with slashes.
+    return `${encodeURIComponent(catalogName)}-${culture}.json`
   }
 }

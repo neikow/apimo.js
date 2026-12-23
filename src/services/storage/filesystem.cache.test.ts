@@ -236,6 +236,11 @@ describe('cache - Filesystem', () => {
       expect(readdirSync(tempDir)).toEqual(['book_step-en.json'])
     })
 
+    it('should keep files inside the cache directory for any catalog name', async () => {
+      await cache.setEntries('../escaped', 'en', [{ id: 1, name: 'Item 1' }])
+      expect(readdirSync(tempDir)).toEqual(['..%2Fescaped-en.json'])
+    })
+
     it('should handle files with missing timestamp', async () => {
       const catalogName: CatalogName = 'book_step'
       const culture: ApiCulture = 'en'
