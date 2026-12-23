@@ -11,6 +11,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **BREAKING:** Node.js 24 or later is now required (`engines.node`). CI tests
   Node 24 and 26; Node 20 and 22 are no longer supported.
+- **BREAKING:** The package is now declared as an ES module. `require('apimo.js')`
+  still works, through Node's support for requiring ES modules.
+- **BREAKING:** `DEFAULT_ADDITIONAL_CONFIG` no longer contains a cache adapter.
+  Each client creates its own `MemoryCache` instead of sharing one.
+- **BREAKING (types):** Numeric enum fields such as `type` and `subtype` are
+  typed as `number` in the results of `fetch*` methods.
+- With `validateResponse: 'warn'`, only the list items and top-level fields that
+  fail validation are returned raw. Previously the whole payload was.
+- `CatalogName` accepts any string and still suggests the known names.
+- `populateCache` returns the fetched entries when called without an `id`.
+
+### Added
+
+- `timeoutMs` config (default 30 s per attempt) and `ApiTimeoutError`.
+- `signal` option on the `fetch*` methods, to cancel a request and its retries.
+- `retry.maxRetryAfterMs` config (default 60 s) and
+  `ApiRateLimitError.retryAfterMs`.
+- `ApiResponseParseError`, for successful responses that are not valid JSON.
+
+### Fixed
+
+- The package can be imported in Node without a bundler. 2.0.1 failed with
+  `ERR_MODULE_NOT_FOUND`.
+- `getCatalogEntries()` no longer throws `CacheExpiredError` when caching is
+  disabled.
+- Unlisted or stringified enum values no longer fail validation.
+- `"false"` and `"0"` are read as `false`, `""` as `null` for optional numbers and
+  booleans, and objects are no longer converted to `"[object Object]"`.
+- `FilesystemCache` writes files atomically, and refetches corrupt ones.
+- Concurrent lookups of the same uncached catalog share one request.
+- HTTP 429 retries respect the `Retry-After` header.
+- Responses that are not valid JSON are no longer retried or reported as network
+  failures.
+- A path in `baseUrl` is no longer dropped.
+- `CacheExpiredError` extends `ApimoError`.
 
 ## 2.0.1 — 2026-06-26
 
