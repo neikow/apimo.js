@@ -1,6 +1,6 @@
 import type { CatalogName } from '../../consts/catalogs.js'
 import type { ApiCulture } from '../../consts/languages.js'
-import { existsSync, mkdirSync, rmSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs'
 import { readFile, writeFile } from 'node:fs/promises'
 import * as os from 'node:os'
 import * as path from 'node:path'
@@ -203,7 +203,7 @@ describe('cache - Filesystem', () => {
       cache = new FilesystemCache({ path: tempDir })
     })
 
-    it('should handle malformed JSON files gracefully', async () => {
+    it('should treat malformed JSON files as a miss, then recover', async () => {
       const catalogName: CatalogName = 'book_step'
       const culture: ApiCulture = 'en'
       const filePath = path.join(tempDir, `${catalogName}-${culture}.json`)
@@ -211,7 +211,29 @@ describe('cache - Filesystem', () => {
       // Write malformed JSON
       await writeFile(filePath, 'invalid json content')
 
-      await expect(cache.getEntry(catalogName, culture, 1)).rejects.toThrow()
+      await expect(cache.getEntry(catalogName, culture, 1)).rejects.toThrow(CacheExpiredError)
+      await expect(cache.getEntries(catalogName, culture)).rejects.toThrow(CacheExpiredError)
+
+      await cache.setEntries(catalogName, culture, [{ id: 1, name: 'Item 1' }])
+      await expect(cache.getEntry(catalogName, culture, 1)).resolves.toEqual({ name: 'Item 1' })
+    })
+
+    it('should never expose partially written files to concurrent readers', async () => {
+      const entries = Array.from({ length: 3000 }, (_, id) => ({ id, name: `Item ${id}` }))
+      await cache.setEntries('book_step', 'en', entries)
+
+      const operations = Array.from({ length: 200 }, async (_, index) => {
+        if (index % 10 === 0) {
+          await cache.setEntries('book_step', 'en', entries)
+        }
+        else {
+          expect(await cache.getEntries('book_step', 'en')).toHaveLength(3000)
+        }
+      })
+      await Promise.all(operations)
+
+      // No temporary file is left behind.
+      expect(readdirSync(tempDir)).toEqual(['book_step-en.json'])
     })
 
     it('should handle files with missing timestamp', async () => {
@@ -224,7 +246,7 @@ describe('cache - Filesystem', () => {
         cache: { 1: { name: 'Test', namePlural: 'Tests' } },
       }))
 
-      await expect(cache.getEntry(catalogName, culture, 1)).resolves.toStrictEqual({ name: 'Test', namePlural: 'Tests' })
+      await expect(cache.getEntry(catalogName, culture, 1)).rejects.toThrow(CacheExpiredError)
     })
 
     it('should handle files with missing cache property', async () => {
@@ -237,7 +259,7 @@ describe('cache - Filesystem', () => {
         timestamp: Date.now(),
       }))
 
-      await expect(cache.getEntry(catalogName, culture, 1)).rejects.toThrow()
+      await expect(cache.getEntry(catalogName, culture, 1)).rejects.toThrow(CacheExpiredError)
     })
   })
 })
