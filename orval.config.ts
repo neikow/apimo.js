@@ -6,8 +6,8 @@
  *
  * Orval is intentionally NOT a project dependency: the generated output under
  * `src/generated` is committed, so codegen is a rare, on-demand task run through
- * `npx` (see the `gen:api` script). This keeps the package installable on every
- * Node version the library supports — orval itself requires Node >= 22.18.
+ * `npx` (see the `gen:api` script). This keeps orval and its dependencies out of
+ * regular installs.
  *
  * Two targets are produced:
  *  - `apimo`    — a typed `fetch` client. All HTTP concerns (base URL, Basic
