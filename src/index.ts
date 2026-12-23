@@ -7,7 +7,7 @@ export type { CatalogName } from './consts/catalogs.js'
 export type { ApiCulture } from './consts/languages.js'
 
 // Main client
-export { type AdditionalConfig, Apimo, DEFAULT_ADDITIONAL_CONFIG, DEFAULT_BASE_URL } from './core/api.js'
+export { type AdditionalConfig, Apimo, DEFAULT_ADDITIONAL_CONFIG, DEFAULT_BASE_URL, type RequestOptions } from './core/api.js'
 // Backward compatibility - keep Api as alias
 export { Apimo as Api } from './core/api.js'
 
@@ -20,9 +20,11 @@ export {
   ApimoError,
   ApiNotFoundError,
   ApiRateLimitError,
+  ApiResponseParseError,
   ApiResponseValidationError,
   ApiRetryExhaustedError,
   ApiServerError,
+  ApiTimeoutError,
   ApiUnauthorizedError,
 } from './errors/index.js'
 

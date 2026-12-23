@@ -8,7 +8,7 @@ import type { ApiCacheAdapter, CatalogEntryName } from '../services/storage/type
 import type { DeepPartial } from '../types/index.js'
 import type { ApiSearchParams } from '../utils/url.js'
 import Bottleneck from 'bottleneck'
-import { merge } from 'merge-anything'
+import { mergeAndCompare } from 'merge-anything'
 import { apimoRequestContext } from '../api/context.js'
 import { ApiConfigurationError, ApiResponseValidationError } from '../errors/index.js'
 import {
@@ -41,12 +41,17 @@ import { salvage } from './salvage.js'
  * schemas).
  */
 export interface AdditionalConfig {
-  /** Base URL for API access. Defaults to "https://api.apimo.pro". */
+  /** Base URL for API access, optionally with a path prefix. Defaults to "https://api.apimo.pro". */
   baseUrl: string
   /** Default language used when none is provided. Translates to "culture" in the API. */
   culture: ApiCulture
   /** Automatic retry configuration for transient failures (429, 5xx, network errors). */
   retry: RetryConfig
+  /**
+   * Maximum duration of each request attempt in milliseconds. Defaults to 30000.
+   * `0` disables the timeout.
+   */
+  timeoutMs: number
   /** Catalog caching configuration. */
   catalogs: {
     cache: {
@@ -73,6 +78,15 @@ export interface AdditionalConfig {
 
 export const DEFAULT_BASE_URL = 'https://api.apimo.pro'
 
+/** Longest delay supported by timers; longer ones fire immediately. */
+const MAX_TIMEOUT_MS = 2 ** 31 - 1
+
+/** Options accepted by every method that sends a request. */
+export interface RequestOptions {
+  /** Cancels the request, including pending retries. The call rejects with the signal's reason. */
+  signal?: AbortSignal
+}
+
 export const DEFAULT_ADDITIONAL_CONFIG: AdditionalConfig = {
   baseUrl: DEFAULT_BASE_URL,
   culture: 'en',
@@ -80,7 +94,9 @@ export const DEFAULT_ADDITIONAL_CONFIG: AdditionalConfig = {
     attempts: 3,
     initialDelayMs: 200,
     backoff: 'exponential',
+    maxRetryAfterMs: 60_000,
   },
+  timeoutMs: 30_000,
   catalogs: {
     cache: {
       active: true,
@@ -111,7 +127,12 @@ export class Apimo {
       throw new ApiConfigurationError('token must be a non-empty string.')
     }
 
-    this.config = merge(DEFAULT_ADDITIONAL_CONFIG, config) as AdditionalConfig
+    // An option explicitly set to `undefined` keeps its default.
+    this.config = mergeAndCompare(
+      (defaultValue, value) => value === undefined ? defaultValue : value,
+      DEFAULT_ADDITIONAL_CONFIG,
+      config,
+    ) as AdditionalConfig
 
     if (!this.config.baseUrl || this.config.baseUrl.trim() === '') {
       throw new ApiConfigurationError('baseUrl must be a non-empty string.')
@@ -122,6 +143,11 @@ export class Apimo {
     }
     catch {
       throw new ApiConfigurationError(`baseUrl "${this.config.baseUrl}" is not a valid URL.`)
+    }
+
+    const { timeoutMs } = this.config
+    if (!(timeoutMs >= 0 && timeoutMs <= MAX_TIMEOUT_MS)) {
+      throw new ApiConfigurationError(`timeoutMs must be a number between 0 and ${MAX_TIMEOUT_MS}.`)
     }
 
     this.authHeader = `Basic ${btoa(`${provider}:${token}`)}`
@@ -138,33 +164,33 @@ export class Apimo {
   // ---------------------------------------------------------------------------
 
   /** Retrieve the list of available catalogs. */
-  public async fetchCatalogs() {
-    const response = await this.run(() => listCatalogs())
+  public async fetchCatalogs(options?: RequestOptions) {
+    const response = await this.run(() => listCatalogs(options))
     return this.parse(ListCatalogsResponse, response, '/catalogs')
   }
 
   /** Retrieve the entries of a single catalog (e.g. `property_type`). */
-  public async fetchCatalog(catalogName: CatalogName, options?: Pick<ApiSearchParams, 'culture'>) {
+  public async fetchCatalog(catalogName: CatalogName, options?: Pick<ApiSearchParams, 'culture'> & RequestOptions) {
     const params: GetCatalogParams = { culture: options?.culture ?? this.config.culture }
-    const response = await this.run(() => getCatalog(catalogName, params))
+    const response = await this.run(() => getCatalog(catalogName, params, { signal: options?.signal }))
     return this.parse(GetCatalogResponse, response, `/catalogs/${catalogName}`)
   }
 
   /** Retrieve the agencies (business units) reachable with the current credentials. */
-  public async fetchAgencies(params?: ListAgenciesParams) {
-    const response = await this.run(() => listAgencies(params))
+  public async fetchAgencies(params?: ListAgenciesParams, options?: RequestOptions) {
+    const response = await this.run(() => listAgencies(params, options))
     return this.parse(ListAgenciesResponse, response, '/agencies')
   }
 
   /** Retrieve the paginated list of properties for an agency. */
-  public async fetchProperties(agencyId: number, params?: ListPropertiesParams) {
-    const response = await this.run(() => listProperties(agencyId, params))
+  public async fetchProperties(agencyId: number, params?: ListPropertiesParams, options?: RequestOptions) {
+    const response = await this.run(() => listProperties(agencyId, params, options))
     return this.parse(ListPropertiesResponse, response, `/agencies/${agencyId}/properties`)
   }
 
   /** Retrieve the users (negotiators) of an agency. */
-  public async fetchUsers(agencyId: number) {
-    const response = await this.run(() => listUsers(agencyId))
+  public async fetchUsers(agencyId: number, options?: RequestOptions) {
+    const response = await this.run(() => listUsers(agencyId, options))
     return this.parse(ListUsersResponse, response, `/agencies/${agencyId}/users`)
   }
 
@@ -233,6 +259,7 @@ export class Apimo {
       authHeader: this.authHeader,
       limiter: this.limiter,
       retry: this.config.retry,
+      timeoutMs: this.config.timeoutMs,
     }
   }
 

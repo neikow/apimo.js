@@ -99,7 +99,12 @@ export class ApiNotFoundError extends ApiHttpError {
  * same credentials.
  */
 export class ApiRateLimitError extends ApiHttpError {
-  constructor(url: string, responseBody?: unknown) {
+  constructor(
+    url: string,
+    responseBody?: unknown,
+    /** The delay requested by the `Retry-After` header, in milliseconds, when present. */
+    public readonly retryAfterMs?: number,
+  ) {
     super(429, 'Rate limit exceeded: too many requests. Slow down and retry after a moment. You may have hit your daily limit.', url, responseBody)
   }
 }
@@ -115,9 +120,51 @@ export class ApiServerError extends ApiHttpError {
   }
 }
 
+/**
+ * Thrown when a request attempt takes longer than the configured `timeoutMs`.
+ *
+ * Timeouts are retried, so callers normally find this error in the `cause` of
+ * an {@link ApiRetryExhaustedError}.
+ */
+export class ApiTimeoutError extends ApimoError {
+  constructor(
+    /** The URL that was requested. */
+    public readonly url: string,
+    /** The timeout that was exceeded, in milliseconds. */
+    public readonly timeoutMs: number,
+  ) {
+    super(`Request to ${url} timed out after ${timeoutMs} ms.`)
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Schema / Validation Errors
 // ---------------------------------------------------------------------------
+
+const BODY_EXCERPT_LENGTH = 200
+
+/**
+ * Thrown when a successful response does not contain valid JSON, for example an
+ * HTML page served by a proxy. It is not retried.
+ */
+export class ApiResponseParseError extends ApimoError {
+  /** The beginning of the response body. */
+  public readonly bodyExcerpt: string
+
+  constructor(
+    /** The URL that was requested. */
+    public readonly url: string,
+    /** The HTTP status code of the response. */
+    public readonly statusCode: number,
+    body: string,
+    /** The error thrown by `JSON.parse`. */
+    public readonly cause?: unknown,
+  ) {
+    const bodyExcerpt = body.slice(0, BODY_EXCERPT_LENGTH)
+    super(`Invalid JSON in the HTTP ${statusCode} response from ${url}: ${JSON.stringify(bodyExcerpt)}`)
+    this.bodyExcerpt = bodyExcerpt
+  }
+}
 
 /**
  * Thrown when the response body does not match the expected schema.
@@ -213,14 +260,14 @@ export class ApiRetryExhaustedError extends ApimoError {
 /**
  * Returns `true` for errors that are safe to retry (transient failures).
  * 429 and 5xx HTTP errors are retryable; 4xx errors (except 429) are not.
- * Schema validation errors are never retried (same response will always fail).
- * Non-HTTP errors (network failures, etc.) are considered retryable.
+ * Invalid JSON and schema validation errors are never retried: the server
+ * answered successfully, so the same response is expected again.
+ * Other errors (network failures, timeouts, etc.) are considered retryable.
  *
  * @internal
  */
 export function isRetryable(error: unknown): boolean {
-  // Schema validation failures are deterministic — retrying will not help
-  if (error instanceof ApiResponseValidationError) {
+  if (error instanceof ApiResponseValidationError || error instanceof ApiResponseParseError) {
     return false
   }
   if (error instanceof ApiHttpError) {
@@ -236,13 +283,13 @@ export function isRetryable(error: unknown): boolean {
  *
  * @internal
  */
-export function throwForStatus(statusCode: number, url: string, responseBody?: unknown): never {
+export function throwForStatus(statusCode: number, url: string, responseBody?: unknown, retryAfterMs?: number): never {
   switch (statusCode) {
     case 400: throw new ApiBadRequestError(url, responseBody)
     case 401: throw new ApiUnauthorizedError(url, responseBody)
     case 403: throw new ApiForbiddenError(url, responseBody)
     case 404: throw new ApiNotFoundError(url, responseBody)
-    case 429: throw new ApiRateLimitError(url, responseBody)
+    case 429: throw new ApiRateLimitError(url, responseBody, retryAfterMs)
     default:
       if (statusCode >= 500) {
         throw new ApiServerError(statusCode, url, responseBody)

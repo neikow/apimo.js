@@ -26,8 +26,8 @@ function makeMockResponse(config?: ResponseMockerConfig): Response {
   return {
     ok: config?.ok ?? true,
     status: config?.status ?? 200,
-    json: config?.json ? vi.fn().mockResolvedValue(config.json()) : vi.fn().mockResolvedValue({}),
-    text: vi.fn(),
+    json: vi.fn().mockResolvedValue(config?.json?.() ?? {}),
+    text: vi.fn().mockResolvedValue(JSON.stringify(config?.json?.() ?? {})),
     headers: new Headers(),
     statusText: 'OK',
     url: '',
@@ -79,7 +79,9 @@ describe('apimo', () => {
           attempts: 3,
           initialDelayMs: 200,
           backoff: 'exponential',
+          maxRetryAfterMs: 60_000,
         },
+        timeoutMs: 30_000,
         catalogs: {
           cache: {
             active: true,
@@ -99,7 +101,7 @@ describe('apimo', () => {
 
       expect(api.config.baseUrl).toBe('https://custom.api.com')
       expect(api.config.culture).toBe('fr')
-      expect(api.config.retry).toEqual({ attempts: 5, initialDelayMs: 200, backoff: 'exponential' })
+      expect(api.config.retry).toEqual({ attempts: 5, initialDelayMs: 200, backoff: 'exponential', maxRetryAfterMs: 60_000 })
     })
 
     it('uses the provided cache adapter', () => {
@@ -110,6 +112,20 @@ describe('apimo', () => {
     it('falls back to DummyCache when caching is disabled', () => {
       const api = new Apimo('provider', 'token', { catalogs: { cache: { active: false, adapter: new MemoryCache() } } })
       expect(api.cache).toBeInstanceOf(DummyCache)
+    })
+
+    it('keeps the defaults for options set to undefined', () => {
+      const api = new Apimo(PROVIDER, TOKEN, {
+        baseUrl: undefined,
+        timeoutMs: undefined,
+        retry: { maxRetryAfterMs: undefined },
+        catalogs: { cache: { active: undefined, adapter: undefined } },
+      })
+      expect(api.config).toStrictEqual(new Apimo(PROVIDER, TOKEN).config)
+    })
+
+    it.each([-1, Number.NaN, Number.POSITIVE_INFINITY])('throws ApiConfigurationError for timeoutMs %s', (timeoutMs) => {
+      expect(() => new Apimo(PROVIDER, TOKEN, { timeoutMs })).toThrowError(ApiConfigurationError)
     })
 
     it.each([
