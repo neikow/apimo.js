@@ -76,7 +76,7 @@ jobs:
       - name: Check that the package can be imported
         run: node scripts/test-package.mjs "$RUNNER_TEMP"/*.tgz
 
-      # Authenticates through npm trusted publishing (OIDC), which also generates
-      # provenance. Requires this workflow to be registered on npmjs.com.
-      - name: Publish to NPM
-        run: npm publish "$RUNNER_TEMP"/*.tgz --access public --ignore-scripts
+      # Authenticates through npm trusted publishing (OIDC). The version goes live only
+      # after a maintainer approves it with 2FA on npmjs.com or `npm stage approve`.
+      - name: Stage on NPM
+        run: npm stage publish "$RUNNER_TEMP"/*.tgz --access public --ignore-scripts
