@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `RedisCache`, a cache adapter that takes an existing `redis` or `ioredis` client.
 - `timeoutMs` config (default 30 s per attempt) and `ApiTimeoutError`.
 - `signal` option on the `fetch*` methods, to cancel a request and its retries.
 - `retry.maxRetryAfterMs` config (default 60 s) and

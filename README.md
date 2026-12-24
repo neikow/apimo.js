@@ -4,18 +4,18 @@
 [![CI](https://github.com/Neikow/apimo.js/actions/workflows/ci.yml/badge.svg)](https://github.com/Neikow/apimo.js/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/Neikow/apimo.js/branch/main/graph/badge.svg)](https://codecov.io/gh/Neikow/apimo.js)
 
-A TypeScript-first wrapper for the [Apimo API](https://apimo.net/en/api/webservice/) with intelligent caching, automatic retries, rate limiting, and catalog transformation for building custom real estate websites.
+A TypeScript-first wrapper for the [Apimo API](https://apimo.net/en/api/webservice/) with catalog caching, automatic retries, rate limiting, and response validation for building custom real estate websites.
 
 > **Note:** This library is in active development. No breaking changes are planned, but please pin your version in production.
 
 ## Features
 
-- 🔷 **TypeScript-first** — Full type safety with Zod schema validation on every response
-- 📦 **Smart caching** — Memory, Filesystem, and Dummy cache adapters with automatic TTL invalidation
+- 🔷 **TypeScript-first** — Typed responses, checked at runtime with Zod. Mismatches are logged by default; see [Response validation](#response-validation)
+- 📦 **Smart caching** — Memory, Filesystem, Redis, and Dummy cache adapters with automatic expiration
 - 🔁 **Automatic retries** — Configurable retry strategy (exponential / linear / fixed back-off) for transient failures
 - 🚦 **Rate limiting** — Built-in Bottleneck throttle to stay within Apimo's API limits
-- 🌍 **Multi-language** — First-class `culture` support for all endpoints and catalog lookups
-- 🏗️ **Full coverage** — Properties, agencies, and catalog endpoints
+- 🌍 **Multi-language** — Catalog names in any language supported by Apimo, through `culture`
+- 🏗️ **Endpoints** — Properties, agencies, users, and catalogs
 - 🐛 **Developer-friendly errors** — Typed error classes with status codes, request URLs, and response bodies
 
 ## Installation
@@ -56,7 +56,7 @@ const api = new Apimo(providerId, token, {
   // A path prefix is kept, e.g. 'https://proxy.example.com/apimo'.
   baseUrl: 'https://api.apimo.pro',
 
-  // Default language for all requests. Default: 'en'
+  // Default language for catalogs. Default: 'en'
   culture: 'en',
 
   // Maximum duration of each attempt in ms; 0 disables the timeout. Default: 30000
@@ -68,12 +68,6 @@ const api = new Apimo(providerId, token, {
       active: true,
       // Cache implementation. Default: new MemoryCache()
       adapter: new MemoryCache(),
-    },
-    transform: {
-      // Resolve catalog IDs to human-readable names. Default: true
-      active: true,
-      // Optionally supply your own resolver function
-      transformFn: async (catalogName, culture, id) => { /* ... */ },
     },
   },
 
@@ -87,6 +81,9 @@ const api = new Apimo(providerId, token, {
     // Back-off strategy: 'exponential' | 'linear' | 'fixed'. Default: 'exponential'
     backoff: 'exponential',
   },
+
+  // What to do with a response that fails validation: 'error' | 'warn' | 'off'. Default: 'warn'
+  validateResponse: 'warn',
 })
 ```
 
@@ -115,6 +112,26 @@ const fsCache = new FilesystemCache({
 })
 ```
 
+#### RedisCache
+
+Stores catalog entries in Redis, to share them between instances or keep them across redeploys. It takes a client that you create and connect. Clients from [`redis`](https://www.npmjs.com/package/redis) and [`ioredis`](https://www.npmjs.com/package/ioredis) work, as does any object with compatible `get` and `set` methods. Neither package is a dependency of this library.
+
+```typescript
+import { RedisCache } from 'apimo.js'
+import { createClient } from 'redis'
+
+const client = createClient({ url: 'redis://localhost:6379' })
+client.on('error', console.error)
+await client.connect()
+
+const redisCache = new RedisCache(client, {
+  keyPrefix: 'apimo:catalogs:', // default
+  cacheExpirationMs: 7 * 24 * 60 * 60 * 1000, // default: 1 week
+})
+```
+
+There is one key per catalog and culture. Keys have no Redis TTL: expired catalogs are overwritten on the next lookup. Redis errors are thrown to the caller, not treated as a cache miss.
+
 #### DummyCache
 
 Disables caching entirely. Every catalog look-up hits the API directly.
@@ -133,7 +150,6 @@ const dummyCache = new DummyCache()
 
 ```typescript
 const { total_items, properties, timestamp } = await api.fetchProperties(agencyId, {
-  culture: 'fr',
   limit: 20,
   offset: 0,
 })
@@ -145,6 +161,16 @@ const { total_items, properties, timestamp } = await api.fetchProperties(agencyI
 
 ```typescript
 const { total_items, agencies } = await api.fetchAgencies({ limit: 10 })
+```
+
+### Users
+
+#### `fetchUsers(agencyId, options?)`
+
+Returns the users (negotiators) of an agency.
+
+```typescript
+const { users } = await api.fetchUsers(agencyId)
 ```
 
 ### Catalogs
@@ -173,29 +199,41 @@ Returns catalog entries, automatically populating the cache when empty or expire
 const entries = await api.getCatalogEntries('property_category', { culture: 'fr' })
 ```
 
-### Low-level API
+#### `getCatalogEntry(catalogName, id, options?)`
 
-#### `get(path, schema, options?)`
-
-Makes a direct API call with Zod schema validation. Retries are applied automatically.
+Resolves one catalog ID to `{ name, namePlural }`, or `null` if the catalog has no such ID. It uses the cache like `getCatalogEntries`.
 
 ```typescript
-import { z } from 'zod'
-
-const result = await api.get(
-  ['agencies', '123', 'properties'],
-  z.object({ total_items: z.number() }),
-  { culture: 'en', limit: 10 },
-)
+const type = await api.getCatalogEntry('property_type', 1, { culture: 'fr' })
 ```
 
-#### `fetch(...args)`
+## Resolving catalog IDs
 
-Raw authenticated fetch — adds the `Authorization` header and runs through the rate limiter. Use when you need full control.
+Fields backed by a catalog, such as `type` or `category`, are returned as numeric IDs. Resolve them with `getCatalogEntry`:
 
 ```typescript
-const response = await api.fetch('https://api.apimo.pro/catalogs')
+const { properties } = await api.fetchProperties(agencyId)
+
+for (const property of properties ?? []) {
+  const type = property.type == null
+    ? null
+    : await api.getCatalogEntry('property_type', property.type, { culture: 'fr' })
+
+  console.log(property.id, type?.name)
+}
 ```
+
+Each catalog is requested once per culture, then served from the cache until it expires.
+
+## Response validation
+
+Responses are checked against schemas generated from Apimo's OpenAPI specification. `validateResponse` sets what happens when one does not match:
+
+| Value | Behaviour |
+|---|---|
+| `'warn'` *(default)* | Logs the issues. List items and top-level fields that failed are returned as the API sent them, the rest validated |
+| `'error'` | Throws `ApiResponseValidationError` |
+| `'off'` | Skips validation and returns the response as is |
 
 ## Cancelling requests
 
@@ -223,7 +261,7 @@ All errors thrown by the library extend `ApimoError`, so you can catch them sele
 | `ApiNotFoundError` | HTTP 404 — resource does not exist |
 | `ApiRateLimitError` | HTTP 429 — rate limit exceeded |
 | `ApiServerError` | HTTP 5xx — Apimo server-side failure |
-| `ApiResponseValidationError` | Response body doesn't match expected schema — has `.url`, `.zodError` |
+| `ApiResponseValidationError` | Response body doesn't match expected schema, with `validateResponse: 'error'` — has `.url`, `.zodError` |
 | `ApiConfigurationError` | Invalid constructor arguments (empty credentials, bad `baseUrl`) |
 | `ApiRetryExhaustedError` | All retry attempts failed — has `.attempts`, `.cause` |
 | `ApiTimeoutError` | An attempt exceeded `timeoutMs` — has `.url`, `.timeoutMs` |
@@ -276,30 +314,6 @@ catch (error) {
 ```typescript
 const api = new Apimo(providerId, token, {
   retry: { attempts: 1 }, // 1 attempt = no retries
-})
-```
-
-## Data Transformation
-
-When `catalogs.transform.active` is `true` (the default), numeric catalog IDs in API responses are automatically resolved to their human-readable names via the cache.
-
-```typescript
-// Without transformation:   { type: 1, category: 6 }
-// With transformation:       { type: 'House', category: 'Sale' }
-```
-
-### Custom transformer
-
-```typescript
-const api = new Apimo(providerId, token, {
-  catalogs: {
-    transform: {
-      active: true,
-      transformFn: async (catalogName, culture, id) => {
-        return await myDatabase.lookupCatalog(catalogName, culture, id)
-      },
-    },
-  },
 })
 ```
 
