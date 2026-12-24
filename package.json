@@ -1,7 +1,7 @@
 {
   "name": "apimo.js",
   "type": "module",
-  "version": "2.0.1",
+  "version": "3.0.0",
   "description": "A wrapper for the Apimo API with catalog caching for building custom Real Estate website using their technologies.",
   "author": "Vitaly Lysen <vitaly@lysen.dev> (https://lysen.dev)",
   "license": "MIT",
