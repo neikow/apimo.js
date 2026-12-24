@@ -12,11 +12,11 @@
  *
  * OpenAPI spec version: 1.0.0
  */
-import type { LeadCriteriaArea } from './leadCriteriaArea';
-import type { LeadCriteriaCitiesItem } from './leadCriteriaCitiesItem';
-import type { LeadCriteriaLocationsItem } from './leadCriteriaLocationsItem';
-import type { LeadCriteriaPrice } from './leadCriteriaPrice';
-import type { LeadCriteriaRoom } from './leadCriteriaRoom';
+import type { LeadCriteriaArea } from './leadCriteriaArea.js';
+import type { LeadCriteriaCitiesItem } from './leadCriteriaCitiesItem.js';
+import type { LeadCriteriaLocationsItem } from './leadCriteriaLocationsItem.js';
+import type { LeadCriteriaPrice } from './leadCriteriaPrice.js';
+import type { LeadCriteriaRoom } from './leadCriteriaRoom.js';
 
 /**
  * Prospect search criteria

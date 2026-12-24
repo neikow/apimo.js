@@ -12,7 +12,7 @@
  *
  * OpenAPI spec version: 1.0.0
  */
-import type { ContactTagsCustomizedItem } from './contactTagsCustomizedItem';
+import type { ContactTagsCustomizedItem } from './contactTagsCustomizedItem.js';
 
 /**
  * Agency client contact (individual or professional)

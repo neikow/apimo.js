@@ -6,3 +6,5 @@ cache
 coverage
 
 local.test.ts
+
+.idea

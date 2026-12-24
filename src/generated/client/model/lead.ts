@@ -12,10 +12,10 @@
  *
  * OpenAPI spec version: 1.0.0
  */
-import type { LeadAssigned } from './leadAssigned';
-import type { LeadClosed } from './leadClosed';
-import type { LeadCriteria } from './leadCriteria';
-import type { LeadOpened } from './leadOpened';
+import type { LeadAssigned } from './leadAssigned.js';
+import type { LeadClosed } from './leadClosed.js';
+import type { LeadCriteria } from './leadCriteria.js';
+import type { LeadOpened } from './leadOpened.js';
 
 /**
  * Incoming lead (prospect from a portal or form)

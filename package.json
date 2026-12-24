@@ -1,5 +1,6 @@
 {
   "name": "apimo.js",
+  "type": "module",
   "version": "2.0.1",
   "description": "A wrapper for the Apimo API with catalog caching for building custom Real Estate website using their technologies.",
   "author": "Vitaly Lysen <vitaly@lysen.dev> (https://lysen.dev)",
@@ -7,7 +8,7 @@
   "homepage": "https://github.com/Neikow/apimo.js",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Neikow/apimo.js.git"
+    "url": "https://github.com/neikow/apimo.js.git"
   },
   "bugs": {
     "url": "https://github.com/Neikow/apimo.js/issues"
@@ -20,8 +21,7 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.js"
+      "default": "./dist/index.js"
     }
   },
   "main": "./dist/index.js",
@@ -36,13 +36,14 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "",
-    "gen:api": "npx --yes orval@^8.19.0 --config ./orval.config.ts && node scripts/lenient-zod.mjs",
+    "gen:api": "npx --yes orval@8.19.0 --config ./orval.config.ts && node scripts/lenient-zod.mjs",
     "build": "tsc",
     "run": "node dist/index.js",
     "test": "vitest run",
     "test-coverage": "vitest run --coverage",
-    "lint": "eslint . --fix",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test-package": "node scripts/test-package.mjs",
     "type-check": "tsc --noEmit",
     "prepare": "husky"
   },
@@ -52,15 +53,13 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
-    "@anatine/zod-mock": "^3.14.0",
     "@antfu/eslint-config": "^7.2.0",
-    "@faker-js/faker": "^10.2.0",
     "@types/node": "^25.1.0",
-    "@vitest/coverage-v8": "^4.0.18",
+    "@vitest/coverage-v8": "^4.1.12",
     "dotenv": "^17.2.1",
     "eslint": "^9.32.0",
     "husky": "^9.1.7",
     "typescript": "^5.9.2",
-    "vitest": "^4.0.18"
+    "vitest": "^4.1.12"
   }
 }

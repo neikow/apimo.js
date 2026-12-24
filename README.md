@@ -53,10 +53,14 @@ const { agencies } = await api.fetchAgencies()
 ```typescript
 const api = new Apimo(providerId, token, {
   // Base URL for API requests. Default: 'https://api.apimo.pro'
+  // A path prefix is kept, e.g. 'https://proxy.example.com/apimo'.
   baseUrl: 'https://api.apimo.pro',
 
   // Default language for all requests. Default: 'en'
   culture: 'en',
+
+  // Maximum duration of each attempt in ms; 0 disables the timeout. Default: 30000
+  timeoutMs: 30_000,
 
   catalogs: {
     cache: {
@@ -78,6 +82,8 @@ const api = new Apimo(providerId, token, {
     attempts: 3,
     // Delay in ms before the first retry. Default: 200
     initialDelayMs: 200,
+    // Longest `Retry-After` delay to wait for on HTTP 429, in ms. Default: 60000
+    maxRetryAfterMs: 60_000,
     // Back-off strategy: 'exponential' | 'linear' | 'fixed'. Default: 'exponential'
     backoff: 'exponential',
   },
@@ -191,9 +197,19 @@ Raw authenticated fetch — adds the `Authorization` header and runs through the
 const response = await api.fetch('https://api.apimo.pro/catalogs')
 ```
 
+## Cancelling requests
+
+The `fetch*` methods accept an `AbortSignal` in their last argument. Aborting it also cancels pending retries.
+
+```typescript
+const controller = new AbortController()
+const promise = api.fetchProperties(agencyId, { limit: 20 }, { signal: controller.signal })
+controller.abort()
+```
+
 ## Error Handling
 
-All errors thrown by the library extend `ApimoError`, so you can catch them selectively.
+All errors thrown by the library extend `ApimoError`, so you can catch them selectively. The exception is a request cancelled with your own `AbortSignal`, which rejects with that signal's reason.
 
 ### Error Hierarchy
 
@@ -210,10 +226,15 @@ All errors thrown by the library extend `ApimoError`, so you can catch them sele
 | `ApiResponseValidationError` | Response body doesn't match expected schema — has `.url`, `.zodError` |
 | `ApiConfigurationError` | Invalid constructor arguments (empty credentials, bad `baseUrl`) |
 | `ApiRetryExhaustedError` | All retry attempts failed — has `.attempts`, `.cause` |
+| `ApiTimeoutError` | An attempt exceeded `timeoutMs` — has `.url`, `.timeoutMs` |
+| `ApiResponseParseError` | A successful response is not valid JSON — has `.url`, `.statusCode`, `.bodyExcerpt` |
+| `CacheExpiredError` | Thrown by cache adapters when a catalog is missing, expired or unreadable |
 
 ### Retry behaviour
 
-Retries are applied automatically to **transient** errors (429, 5xx, network failures). **Non-transient** errors (4xx except 429, schema validation failures) are thrown immediately without retrying.
+Retries are applied automatically to **transient** errors (429, 5xx, network failures, timeouts). **Non-transient** errors (4xx except 429, invalid JSON, schema validation failures) are thrown immediately without retrying.
+
+After a 429, the client waits at least as long as the `Retry-After` header asks. If that exceeds `retry.maxRetryAfterMs`, it gives up at once.
 
 When all attempts are exhausted, `ApiRetryExhaustedError` is thrown. Its `.cause` property holds the underlying error from the last attempt.
 
@@ -311,11 +332,13 @@ yarn test
 # Run tests with coverage
 yarn test-coverage
 
-# Lint
+# Lint, and fix what can be fixed
 yarn lint
+yarn lint:fix
 
-# Build
+# Build, then check that the package loads in plain Node
 yarn build
+yarn test-package
 ```
 
 ## Getting API Credentials

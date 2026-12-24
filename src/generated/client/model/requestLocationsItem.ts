@@ -12,9 +12,9 @@
  *
  * OpenAPI spec version: 1.0.0
  */
-import type { RequestLocationsItemCity } from './requestLocationsItemCity';
-import type { RequestLocationsItemDistrict } from './requestLocationsItemDistrict';
-import type { RequestLocationsItemRegion } from './requestLocationsItemRegion';
+import type { RequestLocationsItemCity } from './requestLocationsItemCity.js';
+import type { RequestLocationsItemDistrict } from './requestLocationsItemDistrict.js';
+import type { RequestLocationsItemRegion } from './requestLocationsItemRegion.js';
 
 export type RequestLocationsItem = {
   /**

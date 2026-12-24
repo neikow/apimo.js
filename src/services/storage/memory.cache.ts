@@ -1,8 +1,8 @@
-import type { CatalogName } from '../../consts/catalogs'
-import type { ApiCulture } from '../../consts/languages'
-import type { CatalogEntry } from '../../schemas/common'
-import type { ApiCacheAdapter, CatalogEntryName } from './types'
-import { CacheExpiredError } from './types'
+import type { CatalogName } from '../../consts/catalogs.js'
+import type { ApiCulture } from '../../consts/languages.js'
+import type { CatalogEntry } from '../../schemas/common.js'
+import type { ApiCacheAdapter, CatalogEntryName } from './types.js'
+import { CacheExpiredError } from './types.js'
 
 const MS_IN_ONE_WEEK = 7 * 24 * 60 * 60 * 1000
 

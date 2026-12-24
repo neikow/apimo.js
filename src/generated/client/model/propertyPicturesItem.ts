@@ -12,7 +12,7 @@
  *
  * OpenAPI spec version: 1.0.0
  */
-import type { PropertyPicturesItemCommentsItem } from './propertyPicturesItemCommentsItem';
+import type { PropertyPicturesItemCommentsItem } from './propertyPicturesItemCommentsItem.js';
 
 export type PropertyPicturesItem = {
   id?: number;

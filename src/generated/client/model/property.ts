@@ -12,35 +12,35 @@
  *
  * OpenAPI spec version: 1.0.0
  */
-import type { PropertyAgreement } from './propertyAgreement';
-import type { PropertyArea } from './propertyArea';
-import type { PropertyAreasItem } from './propertyAreasItem';
-import type { PropertyCategory } from './propertyCategory';
-import type { PropertyCity } from './propertyCity';
-import type { PropertyCommentsItem } from './propertyCommentsItem';
-import type { PropertyConstruction } from './propertyConstruction';
-import type { PropertyDistrict } from './propertyDistrict';
-import type { PropertyExchangesItem } from './propertyExchangesItem';
-import type { PropertyFinancialItem } from './propertyFinancialItem';
-import type { PropertyFloor } from './propertyFloor';
-import type { PropertyHeating } from './propertyHeating';
-import type { PropertyLogsItem } from './propertyLogsItem';
-import type { PropertyMediasItem } from './propertyMediasItem';
-import type { PropertyPicturesItem } from './propertyPicturesItem';
-import type { PropertyPrice } from './propertyPrice';
-import type { PropertyRegion } from './propertyRegion';
-import type { PropertyRegulationsItem } from './propertyRegulationsItem';
-import type { PropertyResidence } from './propertyResidence';
-import type { PropertyStatus } from './propertyStatus';
-import type { PropertyStep } from './propertyStep';
-import type { PropertyStyle } from './propertyStyle';
-import type { PropertySubtype } from './propertySubtype';
-import type { PropertyTagsCustomizedItem } from './propertyTagsCustomizedItem';
-import type { PropertyType } from './propertyType';
-import type { PropertyView } from './propertyView';
-import type { PropertyVisit } from './propertyVisit';
-import type { PropertyWater } from './propertyWater';
-import type { User } from './user';
+import type { PropertyAgreement } from './propertyAgreement.js';
+import type { PropertyArea } from './propertyArea.js';
+import type { PropertyAreasItem } from './propertyAreasItem.js';
+import type { PropertyCategory } from './propertyCategory.js';
+import type { PropertyCity } from './propertyCity.js';
+import type { PropertyCommentsItem } from './propertyCommentsItem.js';
+import type { PropertyConstruction } from './propertyConstruction.js';
+import type { PropertyDistrict } from './propertyDistrict.js';
+import type { PropertyExchangesItem } from './propertyExchangesItem.js';
+import type { PropertyFinancialItem } from './propertyFinancialItem.js';
+import type { PropertyFloor } from './propertyFloor.js';
+import type { PropertyHeating } from './propertyHeating.js';
+import type { PropertyLogsItem } from './propertyLogsItem.js';
+import type { PropertyMediasItem } from './propertyMediasItem.js';
+import type { PropertyPicturesItem } from './propertyPicturesItem.js';
+import type { PropertyPrice } from './propertyPrice.js';
+import type { PropertyRegion } from './propertyRegion.js';
+import type { PropertyRegulationsItem } from './propertyRegulationsItem.js';
+import type { PropertyResidence } from './propertyResidence.js';
+import type { PropertyStatus } from './propertyStatus.js';
+import type { PropertyStep } from './propertyStep.js';
+import type { PropertyStyle } from './propertyStyle.js';
+import type { PropertySubtype } from './propertySubtype.js';
+import type { PropertyTagsCustomizedItem } from './propertyTagsCustomizedItem.js';
+import type { PropertyType } from './propertyType.js';
+import type { PropertyView } from './propertyView.js';
+import type { PropertyVisit } from './propertyVisit.js';
+import type { PropertyWater } from './propertyWater.js';
+import type { User } from './user.js';
 
 /**
  * Complete property object returned for reading (GET) - source: official Apimo documentation

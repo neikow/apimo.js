@@ -1,15 +1,15 @@
 // Retry / request types
-export type { ApimoRequestContext, BackoffStrategy, RetryConfig } from './api/mutator'
+export type { ApimoRequestContext, BackoffStrategy, RetryConfig } from './api/mutator.js'
 
 // Constants
-export type { CatalogName } from './consts/catalogs'
+export type { CatalogName } from './consts/catalogs.js'
 
-export type { ApiCulture } from './consts/languages'
+export type { ApiCulture } from './consts/languages.js'
 
 // Main client
-export { type AdditionalConfig, Apimo, DEFAULT_ADDITIONAL_CONFIG, DEFAULT_BASE_URL } from './core/api'
+export { type AdditionalConfig, Apimo, DEFAULT_ADDITIONAL_CONFIG, DEFAULT_BASE_URL, type RequestOptions } from './core/api.js'
 // Backward compatibility - keep Api as alias
-export { Apimo as Api } from './core/api'
+export { Apimo as Api } from './core/api.js'
 
 // Errors
 export {
@@ -20,11 +20,13 @@ export {
   ApimoError,
   ApiNotFoundError,
   ApiRateLimitError,
+  ApiResponseParseError,
   ApiResponseValidationError,
   ApiRetryExhaustedError,
   ApiServerError,
+  ApiTimeoutError,
   ApiUnauthorizedError,
-} from './errors'
+} from './errors/index.js'
 
 // Domain types — generated from the vendored OpenAPI spec (src/generated).
 // The `Apimo*` aliases preserve the names exported by previous versions.
@@ -47,19 +49,19 @@ export type {
   User as ApimoUser,
   PropertyView as ApimoView,
   PropertyWater as ApimoWater,
-} from './generated/client/model'
+} from './generated/client/model/index.js'
 
 // Catalog entry shape (cache layer)
-export type { CatalogEntry } from './schemas/common'
+export type { CatalogEntry } from './schemas/common.js'
 
 // Cache adapters
-export { DummyCache } from './services/storage/dummy.cache'
-export { FilesystemCache } from './services/storage/filesystem.cache'
-export { MemoryCache } from './services/storage/memory.cache'
+export { DummyCache } from './services/storage/dummy.cache.js'
+export { FilesystemCache } from './services/storage/filesystem.cache.js'
+export { MemoryCache } from './services/storage/memory.cache.js'
 
 // Cache types and errors
-export { type ApiCacheAdapter, CacheExpiredError, type CatalogEntryName } from './services/storage/types'
+export { type ApiCacheAdapter, CacheExpiredError, type CatalogEntryName } from './services/storage/types.js'
 
 // Utility types
-export type { DeepPartial } from './types'
-export type { ApiSearchParams } from './utils/url'
+export type { DeepPartial } from './types/index.js'
+export type { ApiSearchParams } from './utils/url.js'

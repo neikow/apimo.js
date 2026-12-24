@@ -12,8 +12,8 @@
  *
  * OpenAPI spec version: 1.0.0
  */
-import type { PaginatedResponse } from './paginatedResponse';
-import type { User } from './user';
+import type { PaginatedResponse } from './paginatedResponse.js';
+import type { User } from './user.js';
 
 export type ListUsers200 = PaginatedResponse & {
   users?: User[];

@@ -12,8 +12,8 @@
  *
  * OpenAPI spec version: 1.0.0
  */
-import type { ListResidences200ResidencesItem } from './listResidences200ResidencesItem';
-import type { PaginatedResponse } from './paginatedResponse';
+import type { ListResidences200ResidencesItem } from './listResidences200ResidencesItem.js';
+import type { PaginatedResponse } from './paginatedResponse.js';
 
 export type ListResidences200 = PaginatedResponse & {
   residences?: ListResidences200ResidencesItem[];

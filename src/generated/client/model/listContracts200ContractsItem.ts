@@ -12,8 +12,8 @@
  *
  * OpenAPI spec version: 1.0.0
  */
-import type { ListContracts200ContractsItemContactsItem } from './listContracts200ContractsItemContactsItem';
-import type { ListContracts200ContractsItemEntriesItem } from './listContracts200ContractsItemEntriesItem';
+import type { ListContracts200ContractsItemContactsItem } from './listContracts200ContractsItemContactsItem.js';
+import type { ListContracts200ContractsItemEntriesItem } from './listContracts200ContractsItemEntriesItem.js';
 
 /**
  * Real estate contract

@@ -12,7 +12,7 @@
  *
  * OpenAPI spec version: 1.0.0
  */
-import type { UploadPropertyPictureBodyCommentsItem } from './uploadPropertyPictureBodyCommentsItem';
+import type { UploadPropertyPictureBodyCommentsItem } from './uploadPropertyPictureBodyCommentsItem.js';
 
 export type UploadPropertyPictureBody = {
   /** Your unique reference for the photo */

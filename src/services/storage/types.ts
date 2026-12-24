@@ -1,6 +1,7 @@
-import type { CatalogName } from '../../consts/catalogs'
-import type { ApiCulture } from '../../consts/languages'
-import type { CatalogEntry } from '../../schemas/common'
+import type { CatalogName } from '../../consts/catalogs.js'
+import type { ApiCulture } from '../../consts/languages.js'
+import type { CatalogEntry } from '../../schemas/common.js'
+import { ApimoError } from '../../errors/index.js'
 
 export interface CatalogEntryName {
   name: string
@@ -13,8 +14,12 @@ export interface ApiCacheAdapter {
   getEntries: (catalogName: CatalogName, culture: ApiCulture) => Promise<CatalogEntry[]>
 }
 
-export class CacheExpiredError extends Error {
-}
-
-export class NotInCacheError extends Error {
+/**
+ * Thrown by a cache adapter when a catalog is absent, expired or unreadable.
+ * The client reacts by fetching the catalog from the API again.
+ */
+export class CacheExpiredError extends ApimoError {
+  constructor(message = 'The catalog is missing from the cache or has expired.') {
+    super(message)
+  }
 }

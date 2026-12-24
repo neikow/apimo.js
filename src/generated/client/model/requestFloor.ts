@@ -12,7 +12,7 @@
  *
  * OpenAPI spec version: 1.0.0
  */
-import type { RequestFloorOperator } from './requestFloorOperator';
+import type { RequestFloorOperator } from './requestFloorOperator.js';
 
 /**
  * Searched floor

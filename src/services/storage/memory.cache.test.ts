@@ -1,7 +1,7 @@
-import type { CatalogName } from '../../consts/catalogs'
-import type { ApiCulture } from '../../consts/languages'
+import type { CatalogName } from '../../consts/catalogs.js'
+import type { ApiCulture } from '../../consts/languages.js'
 import { describe, expect, it } from 'vitest'
-import { MemoryCache } from './memory.cache'
+import { MemoryCache } from './memory.cache.js'
 
 describe('cache - Memory', () => {
   describe('constructor', () => {

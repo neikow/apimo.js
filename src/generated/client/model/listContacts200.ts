@@ -12,8 +12,8 @@
  *
  * OpenAPI spec version: 1.0.0
  */
-import type { Contact } from './contact';
-import type { PaginatedResponse } from './paginatedResponse';
+import type { Contact } from './contact.js';
+import type { PaginatedResponse } from './paginatedResponse.js';
 
 export type ListContacts200 = PaginatedResponse & {
   contacts?: Contact[];

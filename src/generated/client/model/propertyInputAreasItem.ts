@@ -12,8 +12,8 @@
  *
  * OpenAPI spec version: 1.0.0
  */
-import type { PropertyInputAreasItemCommentsItem } from './propertyInputAreasItemCommentsItem';
-import type { PropertyInputAreasItemFloor } from './propertyInputAreasItemFloor';
+import type { PropertyInputAreasItemCommentsItem } from './propertyInputAreasItemCommentsItem.js';
+import type { PropertyInputAreasItemFloor } from './propertyInputAreasItemFloor.js';
 
 export type PropertyInputAreasItem = {
   /** Room type → see catalog property_areas */

@@ -12,7 +12,7 @@
  *
  * OpenAPI spec version: 1.0.0
  */
-import type { ListRequestCrossings200CrossingsItemStepId } from './listRequestCrossings200CrossingsItemStepId';
+import type { ListRequestCrossings200CrossingsItemStepId } from './listRequestCrossings200CrossingsItemStepId.js';
 
 export type ListRequestCrossings200CrossingsItem = {
   /** ID of the matched property */

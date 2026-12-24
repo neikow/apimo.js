@@ -1,4 +1,4 @@
-import type { ApimoRequestContext } from './mutator'
+import type { ApimoRequestContext } from './mutator.js'
 import { AsyncLocalStorage } from 'node:async_hooks'
 
 /**

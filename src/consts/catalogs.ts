@@ -52,4 +52,8 @@ export const API_CATALOGS = [
   'user_group',
 ] as const
 
-export type CatalogName = typeof API_CATALOGS[number]
+/**
+ * A catalog name. Known names are suggested by editors, but any string is
+ * accepted because the API can expose catalogs that are not listed above.
+ */
+export type CatalogName = typeof API_CATALOGS[number] | (string & {})
