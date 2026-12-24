@@ -58,6 +58,7 @@ export type { CatalogEntry } from './schemas/common.js'
 export { DummyCache } from './services/storage/dummy.cache.js'
 export { FilesystemCache } from './services/storage/filesystem.cache.js'
 export { MemoryCache } from './services/storage/memory.cache.js'
+export { RedisCache, type RedisCacheClient, type RedisCacheSettings } from './services/storage/redis.cache.js'
 
 // Cache types and errors
 export { type ApiCacheAdapter, CacheExpiredError, type CatalogEntryName } from './services/storage/types.js'

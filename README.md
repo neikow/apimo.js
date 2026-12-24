@@ -115,6 +115,26 @@ const fsCache = new FilesystemCache({
 })
 ```
 
+#### RedisCache
+
+Stores catalog entries in Redis, to share them between instances or keep them across redeploys. It takes a client that you create and connect. Clients from [`redis`](https://www.npmjs.com/package/redis) and [`ioredis`](https://www.npmjs.com/package/ioredis) work, as does any object with compatible `get` and `set` methods. Neither package is a dependency of this library.
+
+```typescript
+import { RedisCache } from 'apimo.js'
+import { createClient } from 'redis'
+
+const client = createClient({ url: 'redis://localhost:6379' })
+client.on('error', console.error)
+await client.connect()
+
+const redisCache = new RedisCache(client, {
+  keyPrefix: 'apimo:catalogs:', // default
+  cacheExpirationMs: 7 * 24 * 60 * 60 * 1000, // default: 1 week
+})
+```
+
+There is one key per catalog and culture. Keys have no Redis TTL: expired catalogs are overwritten on the next lookup. Redis errors are thrown to the caller, not treated as a cache miss.
+
 #### DummyCache
 
 Disables caching entirely. Every catalog look-up hits the API directly.
