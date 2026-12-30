@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Security
+
+- The minimum `zod` version is now 4.6.6. Earlier versions can exhaust memory
+  while validating oversized constrained collections
+  ([GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5)).
+
 ## 3.0.0 — 2026-12-24 (BREAKING)
 
 ### Changed
