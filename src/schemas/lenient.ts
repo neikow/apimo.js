@@ -23,7 +23,9 @@ function toNumber(value: unknown): unknown {
     return null
   }
   const parsed = Number(trimmed)
-  return Number.isNaN(parsed) ? value : parsed
+  return Number.isNaN(parsed)
+    ? value
+    : parsed
 }
 
 function toBoolean(value: unknown): unknown {
@@ -44,7 +46,9 @@ function toBoolean(value: unknown): unknown {
 }
 
 function toText(value: unknown): unknown {
-  return typeof value === 'number' || typeof value === 'boolean' ? String(value) : value
+  return typeof value === 'number' || typeof value === 'boolean'
+    ? String(value)
+    : value
 }
 
 /** Accepts numeric strings; `""` becomes `null`. */

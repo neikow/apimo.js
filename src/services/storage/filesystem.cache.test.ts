@@ -145,7 +145,9 @@ describe('cache - Filesystem', () => {
 
       await cache.setEntries(catalogName, culture, entries)
 
-      const newEntries = [{ id: 3, name: 'New Item', name_plurial: 'New Items' }]
+      const newEntries = [
+        { id: 3, name: 'New Item', name_plurial: 'New Items' },
+      ]
       await cache.setEntries(catalogName, culture, newEntries)
 
       const newEntry = await cache.getEntry(catalogName, culture, 3)
@@ -214,7 +216,9 @@ describe('cache - Filesystem', () => {
       await expect(cache.getEntry(catalogName, culture, 1)).rejects.toThrow(CacheExpiredError)
       await expect(cache.getEntries(catalogName, culture)).rejects.toThrow(CacheExpiredError)
 
-      await cache.setEntries(catalogName, culture, [{ id: 1, name: 'Item 1' }])
+      await cache.setEntries(catalogName, culture, [
+        { id: 1, name: 'Item 1' },
+      ])
       await expect(cache.getEntry(catalogName, culture, 1)).resolves.toEqual({ name: 'Item 1' })
     })
 
@@ -237,7 +241,9 @@ describe('cache - Filesystem', () => {
     })
 
     it('should keep files inside the cache directory for any catalog name', async () => {
-      await cache.setEntries('../escaped', 'en', [{ id: 1, name: 'Item 1' }])
+      await cache.setEntries('../escaped', 'en', [
+        { id: 1, name: 'Item 1' },
+      ])
       expect(readdirSync(tempDir)).toEqual(['..%2Fescaped-en.json'])
     })
 
@@ -248,7 +254,9 @@ describe('cache - Filesystem', () => {
 
       // Write JSON without timestamp
       await writeFile(filePath, JSON.stringify({
-        cache: { 1: { name: 'Test', namePlural: 'Tests' } },
+        cache: {
+          1: { name: 'Test', namePlural: 'Tests' },
+        },
       }))
 
       await expect(cache.getEntry(catalogName, culture, 1)).rejects.toThrow(CacheExpiredError)

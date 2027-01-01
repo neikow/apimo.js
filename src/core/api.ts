@@ -134,7 +134,9 @@ export class Apimo {
 
     // An option explicitly set to `undefined` keeps its default.
     const merged = mergeAndCompare(
-      (defaultValue, value) => value === undefined ? defaultValue : value,
+      (defaultValue, value) => value === undefined
+        ? defaultValue
+        : value,
       DEFAULT_ADDITIONAL_CONFIG,
       config,
     ) as AdditionalConfig
@@ -143,7 +145,10 @@ export class Apimo {
     const { cache } = merged.catalogs
     this.config = {
       ...merged,
-      catalogs: { ...merged.catalogs, cache: { ...cache, adapter: cache.adapter ?? new MemoryCache() } },
+      catalogs: {
+        ...merged.catalogs,
+        cache: { ...cache, adapter: cache.adapter ?? new MemoryCache() },
+      },
     }
 
     if (!this.config.baseUrl || this.config.baseUrl.trim() === '') {
@@ -163,7 +168,9 @@ export class Apimo {
     }
 
     this.authHeader = `Basic ${btoa(`${provider}:${token}`)}`
-    this.cache = this.config.catalogs.cache.active ? this.config.catalogs.cache.adapter : new DummyCache()
+    this.cache = this.config.catalogs.cache.active
+      ? this.config.catalogs.cache.adapter
+      : new DummyCache()
     this.limiter = new Bottleneck({
       reservoir: 10,
       reservoirRefreshAmount: 10,
@@ -230,7 +237,9 @@ export class Apimo {
       return entries.map(entry => ({ ...entry }))
     }
     const found = entries.find(entry => entry.id === id)
-    return found ? { name: found.name, namePlural: found.name_plurial } : null
+    return found
+      ? { name: found.name, namePlural: found.name_plurial }
+      : null
   }
 
   /** Returns a catalog's entries, populating the cache from the API on a miss. */

@@ -81,7 +81,9 @@ describe('cache - Memory', () => {
 
       await cache.setEntries(catalogName, culture, entries)
 
-      const newEntries = [{ id: 3, name: 'New Item', name_plurial: 'New Items' }]
+      const newEntries = [
+        { id: 3, name: 'New Item', name_plurial: 'New Items' },
+      ]
       await cache.setEntries(catalogName, culture, newEntries)
 
       const newEntry = await cache.getEntry(catalogName, culture, 3)

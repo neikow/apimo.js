@@ -23,12 +23,18 @@ function isSerializedCatalog(value: unknown): value is SerializedCatalog {
 /** Serializes a catalog along with the current time, from which its expiry is computed. */
 export function serializeCatalog(entries: CatalogEntry[]): string {
   const cache = Object.fromEntries(
-    entries.map<[string, CatalogEntryName]>(({ id, name, name_plurial }) => [id.toString(), {
-      name,
-      namePlural: name_plurial,
-    }]),
+    entries.map<[string, CatalogEntryName]>(({ id, name, name_plurial }) => [
+      id.toString(),
+      {
+        name,
+        namePlural: name_plurial,
+      },
+    ]),
   )
-  return JSON.stringify({ timestamp: Date.now(), cache })
+  return JSON.stringify({
+    timestamp: Date.now(),
+    cache,
+  })
 }
 
 /** Reads a serialized catalog. Corrupt data counts as a miss, so that it gets rewritten. */

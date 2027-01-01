@@ -32,7 +32,9 @@ export async function findFixes(released, current, fetchAdvisories) {
     if (from === to)
       continue
     const before = await fetchAdvisories(name, minimumVersion(from))
-    const after = to ? await fetchAdvisories(name, minimumVersion(to)) : []
+    const after = to
+      ? await fetchAdvisories(name, minimumVersion(to))
+      : []
     const remaining = new Set(after.map(advisory => advisory.ghsa_id))
     const advisories = before.filter(advisory => !remaining.has(advisory.ghsa_id))
     if (advisories.length > 0)
@@ -52,7 +54,10 @@ export function findBlocker({ released, current, changelog, sourceChanged }) {
     return 'the source changed since the last release'
   if (UNRELEASED.exec(changelog)?.[1].trim() !== '')
     return 'the changelog has unreleased entries'
-  for (const name of new Set([...Object.keys(released), ...Object.keys(current)])) {
+  for (const name of new Set([
+    ...Object.keys(released),
+    ...Object.keys(current),
+  ])) {
     if (!released[name] || !current[name])
       return `${name} was added or removed`
     if (released[name] !== current[name] && minimumVersion(released[name]).split('.')[0] !== minimumVersion(current[name]).split('.')[0])
@@ -72,7 +77,10 @@ async function fetchAdvisories(name, version) {
   const query = new URLSearchParams({ ecosystem: 'npm', affects: `${name}@${version}`, per_page: '100' })
   const token = process.env.GITHUB_TOKEN
   const response = await fetch(`https://api.github.com/advisories?${query}`, {
-    headers: { Accept: 'application/vnd.github+json', ...(token && { Authorization: `Bearer ${token}` }) },
+    headers: {
+      Accept: 'application/vnd.github+json',
+      ...(token && { Authorization: `Bearer ${token}` }),
+    },
   })
   if (!response.ok)
     throw new Error(`Advisory lookup for ${name}@${version} failed: HTTP ${response.status}`)
@@ -99,7 +107,12 @@ async function main() {
 
   const changelog = readFileSync('CHANGELOG.md', 'utf8')
   const sourceChanged = git('diff', '--name-only', tag, '--', 'src', 'tsconfig.json').trim() !== ''
-  const blocker = findBlocker({ released, current, changelog, sourceChanged })
+  const blocker = findBlocker({
+    released,
+    current,
+    changelog,
+    sourceChanged,
+  })
   if (blocker)
     throw new Error(`Security fixes for ${fixes.map(fix => fix.name).join(', ')} need a manual release: ${blocker}.`)
 

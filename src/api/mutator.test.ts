@@ -63,7 +63,12 @@ function makeContext(overrides?: Partial<ApimoRequestContext>): ApimoRequestCont
     baseUrl: 'https://api.apimo.pro',
     authHeader: AUTH,
     limiter: passthroughLimiter,
-    retry: { attempts: 1, initialDelayMs: 0, backoff: 'fixed', maxRetryAfterMs: 60_000 },
+    retry: {
+      attempts: 1,
+      initialDelayMs: 0,
+      backoff: 'fixed',
+      maxRetryAfterMs: 60_000,
+    },
     timeoutMs: 0,
     ...overrides,
   }
@@ -105,7 +110,10 @@ describe('customFetch (mutator)', () => {
   })
 
   it('merges caller-provided headers with the auth headers', async () => {
-    await run('/agencies', { method: 'GET', headers: { 'X-Custom': 'value' } })
+    await run('/agencies', {
+      method: 'GET',
+      headers: { 'X-Custom': 'value' },
+    })
 
     expect(mockFetch).toHaveBeenCalledWith(
       'https://api.apimo.pro/agencies',
@@ -121,7 +129,9 @@ describe('customFetch (mutator)', () => {
   })
 
   it('returns the {data, status, headers} envelope on success', async () => {
-    mockFetch.mockResolvedValue(makeMockResponse({ json: () => ({ ok: true }) }))
+    mockFetch.mockResolvedValue(makeMockResponse({
+      json: () => ({ ok: true }),
+    }))
 
     const result = await run<{ data: { ok: boolean }, status: number }>('/agencies')
 
@@ -131,7 +141,9 @@ describe('customFetch (mutator)', () => {
 
   it('schedules the request through the limiter', async () => {
     const schedule = vi.fn(<T>(fn: () => Promise<T>) => fn())
-    await run('/agencies', {}, { limiter: { schedule } as unknown as ApimoRequestContext['limiter'] })
+    await run('/agencies', {}, {
+      limiter: { schedule } as unknown as ApimoRequestContext['limiter'],
+    })
 
     expect(schedule).toHaveBeenCalledOnce()
   })
@@ -146,8 +158,19 @@ describe('customFetch (mutator)', () => {
 
     for (const { status, ErrorClass } of nonRetryable) {
       it(`throws ${ErrorClass.name} for HTTP ${status} (no retry)`, async () => {
-        mockFetch.mockResolvedValue(makeMockResponse({ ok: false, status, json: () => null }))
-        const error = await run('/path', {}, { retry: { attempts: 3, initialDelayMs: 0, backoff: 'fixed', maxRetryAfterMs: 60_000 } }).catch(e => e)
+        mockFetch.mockResolvedValue(makeMockResponse({
+          ok: false,
+          status,
+          json: () => null,
+        }))
+        const error = await run('/path', {}, {
+          retry: {
+            attempts: 3,
+            initialDelayMs: 0,
+            backoff: 'fixed',
+            maxRetryAfterMs: 60_000,
+          },
+        }).catch(e => e)
         expect(error).toBeInstanceOf(ErrorClass)
         expect(error).toBeInstanceOf(ApiHttpError)
         expect(error).toBeInstanceOf(ApimoError)
@@ -163,7 +186,11 @@ describe('customFetch (mutator)', () => {
 
     for (const { status, ErrorClass } of retryable) {
       it(`wraps ${ErrorClass.name} for HTTP ${status} in ApiRetryExhaustedError`, async () => {
-        mockFetch.mockResolvedValue(makeMockResponse({ ok: false, status, json: () => null }))
+        mockFetch.mockResolvedValue(makeMockResponse({
+          ok: false,
+          status,
+          json: () => null,
+        }))
         const error = await run('/path').catch(e => e)
         expect(error).toBeInstanceOf(ApiRetryExhaustedError)
         expect((error as ApiRetryExhaustedError).cause).toBeInstanceOf(ErrorClass)
@@ -172,13 +199,21 @@ describe('customFetch (mutator)', () => {
 
     it('attaches the response body to the error when available', async () => {
       const body = { error: 'Not found', code: 42 }
-      mockFetch.mockResolvedValue(makeMockResponse({ ok: false, status: 404, json: () => body }))
+      mockFetch.mockResolvedValue(makeMockResponse({
+        ok: false,
+        status: 404,
+        json: () => body,
+      }))
       const error = await run('/path').catch(e => e)
       expect((error as ApiNotFoundError).responseBody).toEqual(body)
     })
 
     it('attaches the request URL to the error', async () => {
-      mockFetch.mockResolvedValue(makeMockResponse({ ok: false, status: 401, json: () => null }))
+      mockFetch.mockResolvedValue(makeMockResponse({
+        ok: false,
+        status: 401,
+        json: () => null,
+      }))
       const error = await run('/agencies').catch(e => e)
       expect((error as ApiUnauthorizedError).url).toContain('agencies')
     })
@@ -195,7 +230,11 @@ describe('customFetch (mutator)', () => {
     })
 
     it('throws a generic ApiHttpError for unmapped non-retryable status codes', async () => {
-      mockFetch.mockResolvedValue(makeMockResponse({ ok: false, status: 418, json: () => null }))
+      mockFetch.mockResolvedValue(makeMockResponse({
+        ok: false,
+        status: 418,
+        json: () => null,
+      }))
       const error = await run('/path').catch(e => e)
       expect(error).toBeInstanceOf(ApiHttpError)
       expect((error as ApiHttpError).statusCode).toBe(418)
@@ -203,22 +242,41 @@ describe('customFetch (mutator)', () => {
   })
 
   describe('retry behaviour', () => {
-    const retry3 = { retry: { attempts: 3, initialDelayMs: 0, backoff: 'fixed' as const, maxRetryAfterMs: 60_000 } }
+    const retry3 = {
+      retry: {
+        attempts: 3,
+        initialDelayMs: 0,
+        backoff: 'fixed' as const,
+        maxRetryAfterMs: 60_000,
+      },
+    }
 
     it('retries the configured number of times on a 500', async () => {
-      mockFetch.mockResolvedValue(makeMockResponse({ ok: false, status: 500, json: () => null }))
+      mockFetch.mockResolvedValue(makeMockResponse({
+        ok: false,
+        status: 500,
+        json: () => null,
+      }))
       await run('/path', {}, retry3).catch(() => {})
       expect(mockFetch).toHaveBeenCalledTimes(3)
     })
 
     it('retries on 429', async () => {
-      mockFetch.mockResolvedValue(makeMockResponse({ ok: false, status: 429, json: () => null }))
+      mockFetch.mockResolvedValue(makeMockResponse({
+        ok: false,
+        status: 429,
+        json: () => null,
+      }))
       await run('/path', {}, retry3).catch(() => {})
       expect(mockFetch).toHaveBeenCalledTimes(3)
     })
 
     it('does NOT retry on 400', async () => {
-      mockFetch.mockResolvedValue(makeMockResponse({ ok: false, status: 400, json: () => null }))
+      mockFetch.mockResolvedValue(makeMockResponse({
+        ok: false,
+        status: 400,
+        json: () => null,
+      }))
       await run('/path', {}, retry3).catch(() => {})
       expect(mockFetch).toHaveBeenCalledTimes(1)
     })
@@ -227,7 +285,11 @@ describe('customFetch (mutator)', () => {
       mockFetch
         .mockRejectedValueOnce(new TypeError('Failed to fetch'))
         .mockRejectedValueOnce(new TypeError('Failed to fetch'))
-        .mockResolvedValueOnce(makeMockResponse({ ok: true, status: 200, json: () => ({ ok: true }) }))
+        .mockResolvedValueOnce(makeMockResponse({
+          ok: true,
+          status: 200,
+          json: () => ({ ok: true }),
+        }))
 
       const result = await run<{ data: { ok: boolean } }>('/path', {}, retry3)
       expect(result.data).toEqual({ ok: true })
@@ -236,8 +298,16 @@ describe('customFetch (mutator)', () => {
 
     it('succeeds on a later attempt after transient failures', async () => {
       mockFetch
-        .mockResolvedValueOnce(makeMockResponse({ ok: false, status: 503, json: () => null }))
-        .mockResolvedValueOnce(makeMockResponse({ ok: true, status: 200, json: () => ({ value: 42 }) }))
+        .mockResolvedValueOnce(makeMockResponse({
+          ok: false,
+          status: 503,
+          json: () => null,
+        }))
+        .mockResolvedValueOnce(makeMockResponse({
+          ok: true,
+          status: 200,
+          json: () => ({ value: 42 }),
+        }))
 
       const result = await run<{ data: { value: number } }>('/path', {}, retry3)
       expect(result.data).toEqual({ value: 42 })
@@ -245,20 +315,44 @@ describe('customFetch (mutator)', () => {
     })
 
     it('carries the attempts count on ApiRetryExhaustedError', async () => {
-      mockFetch.mockResolvedValue(makeMockResponse({ ok: false, status: 500, json: () => null }))
+      mockFetch.mockResolvedValue(makeMockResponse({
+        ok: false,
+        status: 500,
+        json: () => null,
+      }))
       const error = await run('/path', {}, retry3).catch(e => e)
       expect((error as ApiRetryExhaustedError).attempts).toBe(3)
     })
 
     it.each([
-      { backoff: 'exponential' as const, expected: [100, 200] },
-      { backoff: 'linear' as const, expected: [100, 200] },
-      { backoff: 'fixed' as const, expected: [100, 100] },
+      {
+        backoff: 'exponential' as const,
+        expected: [100, 200],
+      },
+      {
+        backoff: 'linear' as const,
+        expected: [100, 200],
+      },
+      {
+        backoff: 'fixed' as const,
+        expected: [100, 100],
+      },
     ])('applies $backoff backoff delays', async ({ backoff, expected }) => {
       const sleepSpy = vi.spyOn(retryInternals, 'sleep').mockResolvedValue(undefined)
-      mockFetch.mockResolvedValue(makeMockResponse({ ok: false, status: 500, json: () => null }))
+      mockFetch.mockResolvedValue(makeMockResponse({
+        ok: false,
+        status: 500,
+        json: () => null,
+      }))
 
-      await run('/path', {}, { retry: { attempts: 3, initialDelayMs: 100, backoff, maxRetryAfterMs: 60_000 } }).catch(() => {})
+      await run('/path', {}, {
+        retry: {
+          attempts: 3,
+          initialDelayMs: 100,
+          backoff,
+          maxRetryAfterMs: 60_000,
+        },
+      }).catch(() => {})
 
       expect(sleepSpy).toHaveBeenCalledTimes(2)
       expect(sleepSpy).toHaveBeenNthCalledWith(1, expected[0], undefined)
@@ -280,19 +374,39 @@ describe('customFetch (mutator)', () => {
     const html = `<html>${'x'.repeat(500)}</html>`
     mockFetch.mockResolvedValue(new Response(html, { status: 200 }))
 
-    const error = await run('/path', {}, { retry: { attempts: 3, initialDelayMs: 0, backoff: 'fixed', maxRetryAfterMs: 0 } }).catch(e => e)
+    const error = await run('/path', {}, {
+      retry: {
+        attempts: 3,
+        initialDelayMs: 0,
+        backoff: 'fixed',
+        maxRetryAfterMs: 0,
+      },
+    }).catch(e => e)
 
     expect(error).toBeInstanceOf(ApiResponseParseError)
-    expect(error).toMatchObject({ url: 'https://api.apimo.pro/path', statusCode: 200, bodyExcerpt: html.slice(0, 200) })
+    expect(error).toMatchObject({
+      url: 'https://api.apimo.pro/path',
+      statusCode: 200,
+      bodyExcerpt: html.slice(0, 200),
+    })
     expect(error.cause).toBeInstanceOf(SyntaxError)
     expect(mockFetch).toHaveBeenCalledTimes(1)
   })
 
   describe('retry-After', () => {
-    const retry = { attempts: 2, initialDelayMs: 100, backoff: 'fixed' as const, maxRetryAfterMs: 10_000 }
+    const retry = {
+      attempts: 2,
+      initialDelayMs: 100,
+      backoff: 'fixed' as const,
+      maxRetryAfterMs: 10_000,
+    }
 
     function mockRateLimit(retryAfter: string) {
-      mockFetch.mockResolvedValue(makeMockResponse({ ok: false, status: 429, headers: { 'Retry-After': retryAfter } }))
+      mockFetch.mockResolvedValue(makeMockResponse({
+        ok: false,
+        status: 429,
+        headers: { 'Retry-After': retryAfter },
+      }))
     }
 
     it.each([
@@ -321,7 +435,9 @@ describe('customFetch (mutator)', () => {
     })
 
     it('parses HTTP dates', () => {
-      vi.useFakeTimers({ now: Date.parse('2026-01-01T00:00:00Z') })
+      vi.useFakeTimers({
+        now: Date.parse('2026-01-01T00:00:00Z'),
+      })
       expect(parseRetryAfter('Thu, 01 Jan 2026 00:00:30 GMT')).toBe(30_000)
       expect(parseRetryAfter('Wed, 31 Dec 2025 00:00:00 GMT')).toBe(0)
       vi.useRealTimers()
@@ -369,7 +485,12 @@ describe('customFetch against a server that stalls', () => {
   })
 
   it.each(['/headers', '/body'])('times out and retries (%s)', async (path) => {
-    const retry = { attempts: 2, initialDelayMs: 0, backoff: 'fixed' as const, maxRetryAfterMs: 0 }
+    const retry = {
+      attempts: 2,
+      initialDelayMs: 0,
+      backoff: 'fixed' as const,
+      maxRetryAfterMs: 0,
+    }
 
     const error = await run(path, {}, { baseUrl, retry, timeoutMs: 100 }).catch(e => e)
 
@@ -382,7 +503,16 @@ describe('customFetch against a server that stalls', () => {
   it.each(['/headers', '/body'])('rejects with the reason of the caller\'s signal, without retrying (%s)', async (path) => {
     const controller = new AbortController()
     const reason = new Error('cancelled')
-    const promise = run(path, { signal: controller.signal }, { baseUrl, timeoutMs: 5000, retry: { attempts: 3, initialDelayMs: 0, backoff: 'fixed', maxRetryAfterMs: 0 } })
+    const promise = run(path, { signal: controller.signal }, {
+      baseUrl,
+      timeoutMs: 5000,
+      retry: {
+        attempts: 3,
+        initialDelayMs: 0,
+        backoff: 'fixed',
+        maxRetryAfterMs: 0,
+      },
+    })
     setTimeout(() => controller.abort(reason), 50)
 
     await expect(promise).rejects.toBe(reason)
@@ -390,7 +520,9 @@ describe('customFetch against a server that stalls', () => {
   })
 
   it('sends nothing when the signal is already aborted', async () => {
-    await expect(run('/headers', { signal: AbortSignal.abort() }, { baseUrl })).rejects.toMatchObject({ name: 'AbortError' })
+    await expect(run('/headers', {
+      signal: AbortSignal.abort(),
+    }, { baseUrl })).rejects.toMatchObject({ name: 'AbortError' })
     expect(requests).toBe(0)
   })
 
@@ -402,7 +534,15 @@ describe('customFetch against a server that stalls', () => {
     })
     const signal = AbortSignal.timeout(100)
 
-    const promise = run('/path', { signal }, { baseUrl, retry: { attempts: 2, initialDelayMs: 60_000, backoff: 'fixed', maxRetryAfterMs: 0 } })
+    const promise = run('/path', { signal }, {
+      baseUrl,
+      retry: {
+        attempts: 2,
+        initialDelayMs: 60_000,
+        backoff: 'fixed',
+        maxRetryAfterMs: 0,
+      },
+    })
 
     await expect(promise).rejects.toMatchObject({ name: 'TimeoutError' })
   })

@@ -7,10 +7,15 @@ import { FilesystemCache } from './filesystem.cache.js'
 
 vi.mock('node:fs/promises', async (importOriginal) => {
   const original = await importOriginal<typeof import('node:fs/promises')>()
-  return { ...original, rename: vi.fn(original.rename) }
+  return {
+    ...original,
+    rename: vi.fn(original.rename),
+  }
 })
 
-const ENTRIES = [{ id: 1, name: 'Item 1' }]
+const ENTRIES = [
+  { id: 1, name: 'Item 1' },
+]
 
 function fileError(code: string) {
   return Object.assign(new Error(code), { code })

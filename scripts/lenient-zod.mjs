@@ -53,13 +53,22 @@ const TRANSFORMS = [
   // inner `.nullable()` lets the helpers map `""` to null.
   // Fields the spec itself marks nullable come out of orval as `.nullish()` or
   // `.nullable()`.
-  [new RegExp(`${NUMBER.source}\\.(?:optional|nullish)\\(\\)`, 'g'), 'lenientNumber(zod.number()$1.nullable()).nullish()'],
-  [new RegExp(`(?<!lenientNumber\\()${NUMBER.source}\\.nullable\\(\\)`, 'g'), 'lenientNumber(zod.number()$1.nullable())'],
+  [
+    new RegExp(`${NUMBER.source}\\.(?:optional|nullish)\\(\\)`, 'g'),
+    'lenientNumber(zod.number()$1.nullable()).nullish()',
+  ],
+  [
+    new RegExp(`(?<!lenientNumber\\()${NUMBER.source}\\.nullable\\(\\)`, 'g'),
+    'lenientNumber(zod.number()$1.nullable())',
+  ],
   [/zod\.boolean\(\)\.(?:optional|nullish)\(\)/g, 'lenientBoolean(zod.boolean().nullable()).nullish()'],
   [/(?<!lenientBoolean\()zod\.boolean\(\)\.nullable\(\)/g, 'lenientBoolean(zod.boolean().nullable())'],
   [/\.optional\(\)/g, '.nullish()'],
   // Wrap the remaining scalars (the lookbehind skips those wrapped above).
-  [new RegExp(`(?<!lenientNumber\\()${NUMBER.source}`, 'g'), 'lenientNumber(zod.number()$1)'],
+  [
+    new RegExp(`(?<!lenientNumber\\()${NUMBER.source}`, 'g'),
+    'lenientNumber(zod.number()$1)',
+  ],
   [/(?<!lenientBoolean\()zod\.boolean\(\)/g, 'lenientBoolean(zod.boolean())'],
   [/(?<!lenientString\()zod\.string\(\)/g, 'lenientString(zod.string())'],
   // Import the helpers.
@@ -90,7 +99,9 @@ function withExtension(file, specifier) {
   }
   const target = resolve(dirname(file), specifier)
   const isDirectory = statSync(target, { throwIfNoEntry: false })?.isDirectory()
-  return isDirectory ? `${specifier}/index.js` : `${specifier}.js`
+  return isDirectory
+    ? `${specifier}/index.js`
+    : `${specifier}.js`
 }
 
 let patched = 0
