@@ -61,5 +61,8 @@
     "husky": "^9.1.7",
     "typescript": "^5.9.2",
     "vitest": "^4.1.12"
+  },
+  "resolutions": {
+    "katex": "^0.18.2"
   }
 }
