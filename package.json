@@ -54,7 +54,7 @@
   },
   "devDependencies": {
     "@antfu/eslint-config": "^7.2.0",
-    "@types/node": "^25.1.0",
+    "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^4.1.12",
     "dotenv": "^18.0.10",
     "eslint": "^9.32.0",
