@@ -9,7 +9,9 @@ function withoutItems(items: unknown[], dropped: Dropped): unknown[] {
 /** Puts the raw version of every dropped item back at its original position. */
 function restoreItems(raw: unknown[], parsed: unknown[], dropped: Dropped): unknown[] {
   let next = 0
-  return raw.map((item, index) => dropped.has(index) ? item : parsed[next++])
+  return raw.map((item, index) => dropped.has(index)
+    ? item
+    : parsed[next++])
 }
 
 /**
@@ -31,7 +33,9 @@ export function salvage(schema: z.ZodType, data: unknown, error: z.ZodError): un
       dropped.add(path[0])
     }
     const result = schema.safeParse(withoutItems(data, dropped))
-    return result.success ? restoreItems(data, result.data as unknown[], dropped) : data
+    return result.success
+      ? restoreItems(data, result.data as unknown[], dropped)
+      : data
   }
 
   if (typeof data !== 'object' || data === null) {

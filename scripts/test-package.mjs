@@ -13,19 +13,36 @@ import { join, resolve } from 'node:path'
 import process from 'node:process'
 
 const project = mkdtempSync(join(tmpdir(), 'apimo-package-'))
-const run = (command, args, cwd) => execFileSync(command, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] })
+function run(command, args, cwd) {
+  return execFileSync(command, args, {
+    cwd,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'inherit'],
+  })
+}
 
 try {
   let tarball = process.argv[2] && resolve(process.argv[2])
   if (!tarball) {
-    const output = run('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', project])
+    const output = run('npm', [
+      'pack',
+      '--ignore-scripts',
+      '--json',
+      '--pack-destination',
+      project,
+    ])
     // An array up to npm 11, an object keyed by package name from npm 12.
     const [{ filename }] = Object.values(JSON.parse(output))
     tarball = join(project, filename)
   }
 
   writeFileSync(join(project, 'package.json'), '{ "private": true }')
-  run('npm', ['install', '--no-audit', '--no-fund', tarball], project)
+  run('npm', [
+    'install',
+    '--no-audit',
+    '--no-fund',
+    tarball,
+  ], project)
 
   const check = `new Apimo('1', 'token')`
   run('node', ['--input-type=module', '-e', `import { Apimo } from 'apimo.js'; ${check}`], project)

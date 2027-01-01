@@ -248,7 +248,11 @@ export class ApiRetryExhaustedError extends ApimoError {
     public readonly cause: unknown,
   ) {
     super(
-      `Request failed after ${attempts} attempt${attempts === 1 ? '' : 's'}. Last error: ${cause instanceof Error ? cause.message : String(cause)}`,
+      `Request failed after ${attempts} attempt${attempts === 1
+        ? ''
+        : 's'}. Last error: ${cause instanceof Error
+        ? cause.message
+        : String(cause)}`,
     )
   }
 }

@@ -21,10 +21,13 @@ export class MemoryCache implements ApiCacheAdapter {
 
   async setEntries(catalogName: CatalogName, culture: ApiCulture, entries: CatalogEntry[]): Promise<void> {
     const memoryEntry = new Map(
-      entries.map<[number, CatalogEntryName]>(({ id, name, name_plurial }) => [id, {
-        name,
-        namePlural: name_plurial,
-      }]),
+      entries.map<[number, CatalogEntryName]>(({ id, name, name_plurial }) => [
+        id,
+        {
+          name,
+          namePlural: name_plurial,
+        },
+      ]),
     )
     this._MEMORY.set(this.getCacheKey(catalogName, culture), {
       timestamp: Date.now(),

@@ -69,7 +69,9 @@ describe('cache - Dummy', () => {
 
     it('should throw CacheExpiredError even after setting entries', async () => {
       const catalogName: CatalogName = 'book_step'
-      const entries = [{ id: 1, name: 'Item 1', name_plurial: 'Items 1' }]
+      const entries = [
+        { id: 1, name: 'Item 1', name_plurial: 'Items 1' },
+      ]
 
       await cache.setEntries(catalogName, culture, entries)
       await expect(cache.getEntry(catalogName, culture, 1)).rejects.toThrow(CacheExpiredError)
@@ -80,7 +82,9 @@ describe('cache - Dummy', () => {
     it('should behave consistently across multiple calls', async () => {
       const catalogName: CatalogName = 'book_step'
       const culture: ApiCulture = 'en'
-      const entries = [{ id: 1, name: 'Item 1', name_plurial: 'Items 1' }]
+      const entries = [
+        { id: 1, name: 'Item 1', name_plurial: 'Items 1' },
+      ]
 
       // Multiple setEntries calls should not throw
       await expect(cache.setEntries(catalogName, culture, entries)).resolves.toBeUndefined()
@@ -99,7 +103,9 @@ describe('cache - Dummy', () => {
       await expect(cache.getEntry(catalogName, culture, 1)).rejects.toThrow(CacheExpiredError)
 
       // Should still throw after setting entries
-      await cache.setEntries(catalogName, culture, [{ id: 1, name: 'Test', name_plurial: 'Tests' }])
+      await cache.setEntries(catalogName, culture, [
+        { id: 1, name: 'Test', name_plurial: 'Tests' },
+      ])
       await expect(cache.getEntry(catalogName, culture, 1)).rejects.toThrow(CacheExpiredError)
 
       // Should still throw after multiple operations

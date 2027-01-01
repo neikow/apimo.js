@@ -37,7 +37,10 @@ const api = new Apimo(
   {
     culture: 'en',
     catalogs: {
-      cache: { active: true, adapter: new MemoryCache() },
+      cache: {
+        active: true,
+        adapter: new MemoryCache()
+      },
     },
   },
 )

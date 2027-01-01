@@ -84,7 +84,9 @@ export function parseRetryAfter(header: string | null): number | undefined {
     return Number(value) * 1000
   }
   const date = Date.parse(value)
-  return Number.isNaN(date) ? undefined : Math.max(0, date - Date.now())
+  return Number.isNaN(date)
+    ? undefined
+    : Math.max(0, date - Date.now())
 }
 
 /** Resolves the request path against the base URL, keeping the base URL's own path. */
@@ -173,9 +175,16 @@ export async function customFetch<T>(url: string, options: RequestInit): Promise
 
       const response = await abortable(limiter.schedule(() => {
         // Created here so that time spent queued in the limiter does not count.
-        timeoutSignal = timeoutMs > 0 ? AbortSignal.timeout(timeoutMs) : undefined
+        timeoutSignal = timeoutMs > 0
+          ? AbortSignal.timeout(timeoutMs)
+          : undefined
         const signals = [callerSignal, timeoutSignal].filter(signal => signal != null)
-        return fetch(requestUrl, signals.length > 0 ? { ...init, signal: AbortSignal.any(signals) } : init)
+        return fetch(requestUrl, signals.length > 0
+          ? {
+              ...init,
+              signal: AbortSignal.any(signals),
+            }
+          : init)
       }), callerSignal)
 
       if (!response.ok) {
@@ -209,8 +218,12 @@ export async function customFetch<T>(url: string, options: RequestInit): Promise
       }
 
       const isTimeout = timeoutSignal?.aborted && error === timeoutSignal.reason
-      const cause = isTimeout ? new ApiTimeoutError(requestUrl, timeoutMs) : error
-      const retryAfterMs = error instanceof ApiRateLimitError ? error.retryAfterMs ?? 0 : 0
+      const cause = isTimeout
+        ? new ApiTimeoutError(requestUrl, timeoutMs)
+        : error
+      const retryAfterMs = error instanceof ApiRateLimitError
+        ? error.retryAfterMs ?? 0
+        : 0
       if (attempt >= attempts || retryAfterMs > maxRetryAfterMs) {
         throw new ApiRetryExhaustedError(attempt, cause)
       }

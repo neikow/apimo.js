@@ -99,16 +99,34 @@ describe('apimo', () => {
 
       expect(api.config.baseUrl).toBe('https://custom.api.com')
       expect(api.config.culture).toBe('fr')
-      expect(api.config.retry).toEqual({ attempts: 5, initialDelayMs: 200, backoff: 'exponential', maxRetryAfterMs: 60_000 })
+      expect(api.config.retry).toEqual({
+        attempts: 5,
+        initialDelayMs: 200,
+        backoff: 'exponential',
+        maxRetryAfterMs: 60_000,
+      })
     })
 
     it('uses the provided cache adapter', () => {
-      const api = new Apimo('provider', 'token', { catalogs: { cache: { adapter: new DummyCache() } } })
+      const api = new Apimo('provider', 'token', {
+        catalogs: {
+          cache: {
+            adapter: new DummyCache(),
+          },
+        },
+      })
       expect(api.cache).toBeInstanceOf(DummyCache)
     })
 
     it('falls back to DummyCache when caching is disabled', () => {
-      const api = new Apimo('provider', 'token', { catalogs: { cache: { active: false, adapter: new MemoryCache() } } })
+      const api = new Apimo('provider', 'token', {
+        catalogs: {
+          cache: {
+            active: false,
+            adapter: new MemoryCache(),
+          },
+        },
+      })
       expect(api.cache).toBeInstanceOf(DummyCache)
     })
 
@@ -117,7 +135,9 @@ describe('apimo', () => {
         baseUrl: undefined,
         timeoutMs: undefined,
         retry: { maxRetryAfterMs: undefined },
-        catalogs: { cache: { active: undefined, adapter: undefined } },
+        catalogs: {
+          cache: { active: undefined, adapter: undefined },
+        },
       })
       expect(api.config).toStrictEqual(new Apimo(PROVIDER, TOKEN).config)
     })
@@ -150,7 +170,9 @@ describe('apimo', () => {
 
   describe('fetchProperties', () => {
     it('requests the agency properties endpoint with Basic auth', async () => {
-      mockFetch.mockResolvedValue(makeMockResponse({ json: () => ({ total_items: 0, timestamp: 0, properties: [] }) }))
+      mockFetch.mockResolvedValue(makeMockResponse({
+        json: () => ({ total_items: 0, timestamp: 0, properties: [] }),
+      }))
 
       await makeApi().fetchProperties(123, { limit: 10, offset: 0 })
 
@@ -169,7 +191,12 @@ describe('apimo', () => {
         json: () => ({
           total_items: 1,
           timestamp: 1712000000,
-          properties: [{ id: 1, user: { id: 7 } }],
+          properties: [
+            {
+              id: 1,
+              user: { id: 7 },
+            },
+          ],
         }),
       }))
 
@@ -180,14 +207,18 @@ describe('apimo', () => {
     })
 
     it('throws ApiResponseValidationError when the body shape is wrong (validateResponse: error)', async () => {
-      mockFetch.mockResolvedValue(makeMockResponse({ json: () => ({ total_items: 'not-a-number' }) }))
+      mockFetch.mockResolvedValue(makeMockResponse({
+        json: () => ({ total_items: 'not-a-number' }),
+      }))
 
       await expect(makeApi({ validateResponse: 'error' }).fetchProperties(123)).rejects.toThrowError(ApiResponseValidationError)
     })
 
     it('warns and returns the raw payload instead of throwing (default validateResponse: warn)', async () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-      mockFetch.mockResolvedValue(makeMockResponse({ json: () => ({ total_items: 'not-a-number' }) }))
+      mockFetch.mockResolvedValue(makeMockResponse({
+        json: () => ({ total_items: 'not-a-number' }),
+      }))
 
       const result = await makeApi().fetchProperties(123)
 
@@ -206,20 +237,32 @@ describe('apimo', () => {
         json: () => ({
           total_items: 1,
           timestamp: 1712000000,
-          properties: [{
-            id: 1,
-            reference: 12345, // number where spec says string
-            ranking: null, // null where spec says number
-            availability: '15', // string where spec says number
-            user: { id: '7', agency: '99', created_at: '2024-06-26 14:30:00' },
-            view: { type: null, landscape: ['6'] },
-            construction: { method: null, construction_year: '1990' },
-            floor: { type: null, value: null, levels: '2', floors: '5' },
-            orientations: ['16'],
-            areas: [{ type: 1, number: 2, area: 20 }],
-            created_at: '2024-06-26 14:30:00',
-            updated_at: '2024-06-26 14:30:00',
-          }],
+          properties: [
+            {
+              id: 1,
+              reference: 12345, // number where spec says string
+              ranking: null, // null where spec says number
+              availability: '15', // string where spec says number
+              user: { id: '7', agency: '99', created_at: '2024-06-26 14:30:00' },
+              view: {
+                type: null,
+                landscape: ['6'],
+              },
+              construction: { method: null, construction_year: '1990' },
+              floor: {
+                type: null,
+                value: null,
+                levels: '2',
+                floors: '5',
+              },
+              orientations: ['16'],
+              areas: [
+                { type: 1, number: 2, area: 20 },
+              ],
+              created_at: '2024-06-26 14:30:00',
+              updated_at: '2024-06-26 14:30:00',
+            },
+          ],
         }),
       }))
 
@@ -246,55 +289,105 @@ describe('apimo', () => {
     })
 
     function mockProperties(properties: unknown[], fields: object = {}) {
-      mockFetch.mockResolvedValue(makeMockResponse({ json: () => ({ total_items: '9', properties, ...fields }) }))
+      mockFetch.mockResolvedValue(makeMockResponse({
+        json: () => ({ total_items: '9', properties, ...fields }),
+      }))
     }
 
     it('accepts stringified and unlisted enum values', async () => {
-      mockProperties([{ type: '1', subtype: 117, rooms: '3' }])
+      mockProperties([
+        { type: '1', subtype: 117, rooms: '3' },
+      ])
 
       const result = await makeApi({ validateResponse: 'error' }).fetchProperties(1)
 
-      expect(result.properties).toEqual([{ type: 1, subtype: 117, rooms: 3 }])
+      expect(result.properties).toEqual([
+        { type: 1, subtype: 117, rooms: 3 },
+      ])
     })
 
     it('reads empty strings as null, including in fields the spec marks nullable', async () => {
-      mockProperties([{ rooms: '', parent: '', price: { fees: '' }, area: { total: '' } }])
+      mockProperties([
+        {
+          rooms: '',
+          parent: '',
+          price: { fees: '' },
+          area: { total: '' },
+        },
+      ])
 
       const result = await makeApi({ validateResponse: 'error' }).fetchProperties(1)
 
-      expect(result.properties).toEqual([{ rooms: null, parent: null, price: { fees: null }, area: { total: null } }])
+      expect(result.properties).toEqual([
+        {
+          rooms: null,
+          parent: null,
+          price: { fees: null },
+          area: { total: null },
+        },
+      ])
     })
 
     it('keeps only the invalid list items raw, in their original order', async () => {
-      mockProperties([{ id: '1' }, { id: 'bad', rooms: '3' }, { id: '3' }, { id: {} }, { id: '5' }])
+      mockProperties([
+        { id: '1' },
+        { id: 'bad', rooms: '3' },
+        { id: '3' },
+        { id: {} },
+        { id: '5' },
+      ])
 
       const result = await makeApi().fetchProperties(1)
 
       expect(result).toEqual({
         total_items: 9,
-        properties: [{ id: 1 }, { id: 'bad', rooms: '3' }, { id: 3 }, { id: {} }, { id: 5 }],
+        properties: [
+          { id: 1 },
+          { id: 'bad', rooms: '3' },
+          { id: 3 },
+          { id: {} },
+          { id: 5 },
+        ],
       })
       expect(console.warn).toHaveBeenCalledOnce()
     })
 
     it('keeps an invalid top-level field raw without affecting the list', async () => {
-      mockProperties([{ id: '1' }], { timestamp: 'bad' })
+      mockProperties([
+        { id: '1' },
+      ], { timestamp: 'bad' })
 
       const result = await makeApi().fetchProperties(1)
 
-      expect(result).toEqual({ total_items: 9, timestamp: 'bad', properties: [{ id: 1 }] })
+      expect(result).toEqual({
+        total_items: 9,
+        timestamp: 'bad',
+        properties: [
+          { id: 1 },
+        ],
+      })
     })
 
     it('isolates invalid items of a top-level array', async () => {
-      mockFetch.mockResolvedValue(makeMockResponse({ json: () => [{ id: 'bad', name: 'A' }, { id: '2', name: 'B' }] }))
+      mockFetch.mockResolvedValue(makeMockResponse({
+        json: () => [
+          { id: 'bad', name: 'A' },
+          { id: '2', name: 'B' },
+        ],
+      }))
 
       const result = await makeApi().fetchCatalog('property_type')
 
-      expect(result).toEqual([{ id: 'bad', name: 'A' }, { id: 2, name: 'B' }])
+      expect(result).toEqual([
+        { id: 'bad', name: 'A' },
+        { id: 2, name: 'B' },
+      ])
     })
 
     it('returns a payload of an unexpected type unchanged', async () => {
-      mockFetch.mockResolvedValue(makeMockResponse({ json: () => 'nope' }))
+      mockFetch.mockResolvedValue(makeMockResponse({
+        json: () => 'nope',
+      }))
 
       expect(await makeApi().fetchProperties(1)).toBe('nope')
     })
@@ -303,11 +396,15 @@ describe('apimo', () => {
   describe('fetchCatalogs', () => {
     it('returns the catalog list', async () => {
       mockFetch.mockResolvedValue(makeMockResponse({
-        json: () => [{ name: 'property_type', path: '/catalogs/property_type' }],
+        json: () => [
+          { name: 'property_type', path: '/catalogs/property_type' },
+        ],
       }))
 
       const result = await makeApi().fetchCatalogs()
-      expect(result).toEqual([{ name: 'property_type', path: '/catalogs/property_type' }])
+      expect(result).toEqual([
+        { name: 'property_type', path: '/catalogs/property_type' },
+      ])
     })
   })
 
@@ -327,7 +424,9 @@ describe('apimo', () => {
 
     it('returns null when the requested id is absent', async () => {
       mockFetch.mockResolvedValue(makeMockResponse({
-        json: () => [{ id: 1, name: 'Apartment', name_plurial: 'Apartments' }],
+        json: () => [
+          { id: 1, name: 'Apartment', name_plurial: 'Apartments' },
+        ],
       }))
 
       const entry = await makeApi().populateCache('property_type', 'en', 999)
@@ -336,28 +435,57 @@ describe('apimo', () => {
 
     it('getCatalogEntries fetches from the API on a cache miss', async () => {
       mockFetch.mockResolvedValue(makeMockResponse({
-        json: () => [{ id: 1, name: 'Apartment', name_plurial: 'Apartments' }],
+        json: () => [
+          { id: 1, name: 'Apartment', name_plurial: 'Apartments' },
+        ],
       }))
 
       const entries = await makeApi().getCatalogEntries('property_type', { culture: 'en' })
-      expect(entries).toEqual([{ id: 1, name: 'Apartment', name_plurial: 'Apartments', culture: undefined }])
+      expect(entries).toEqual([
+        {
+          id: 1,
+          name: 'Apartment',
+          name_plurial: 'Apartments',
+          culture: undefined,
+        },
+      ])
       expect(mockFetch).toHaveBeenCalledTimes(1)
     })
 
     it.each([
-      ['caching is disabled', { active: false }],
-      ['the adapter is a DummyCache', { adapter: new DummyCache() }],
+      [
+        'caching is disabled',
+        { active: false },
+      ],
+      [
+        'the adapter is a DummyCache',
+        {
+          adapter: new DummyCache(),
+        },
+      ],
     ])('getCatalogEntries returns the fetched entries when %s', async (_label, cache) => {
-      mockFetch.mockResolvedValue(makeMockResponse({ json: () => [{ id: 1, name: 'Apartment' }] }))
+      mockFetch.mockResolvedValue(makeMockResponse({
+        json: () => [
+          { id: 1, name: 'Apartment' },
+        ],
+      }))
 
-      const entries = await makeApi({ catalogs: { cache } }).getCatalogEntries('property_type')
+      const entries = await makeApi({
+        catalogs: { cache },
+      }).getCatalogEntries('property_type')
 
-      expect(entries).toEqual([{ id: 1, name: 'Apartment' }])
+      expect(entries).toEqual([
+        { id: 1, name: 'Apartment' },
+      ])
       expect(mockFetch).toHaveBeenCalledTimes(1)
     })
 
     it('getCatalogEntries returns the same shape on a miss and on a hit', async () => {
-      mockFetch.mockResolvedValue(makeMockResponse({ json: () => [{ id: 1, culture: 'en', name: 'Apartment' }] }))
+      mockFetch.mockResolvedValue(makeMockResponse({
+        json: () => [
+          { id: 1, culture: 'en', name: 'Apartment' },
+        ],
+      }))
       const api = makeApi()
 
       const miss = await api.getCatalogEntries('property_type')
@@ -368,7 +496,11 @@ describe('apimo', () => {
     })
 
     it('shares one request between concurrent lookups of the same catalog', async () => {
-      mockFetch.mockResolvedValue(makeMockResponse({ json: () => [{ id: 1, name: 'Apartment' }] }))
+      mockFetch.mockResolvedValue(makeMockResponse({
+        json: () => [
+          { id: 1, name: 'Apartment' },
+        ],
+      }))
       const api = makeApi()
 
       const lookups: Promise<unknown>[] = []
@@ -390,16 +522,25 @@ describe('apimo', () => {
       mockFetch.mockResolvedValueOnce(makeMockResponse({ ok: false, status: 404 }))
       const api = makeApi()
 
-      const results = await Promise.allSettled([api.getCatalogEntry('tags', 1), api.getCatalogEntry('tags', 1)])
+      const results = await Promise.allSettled([
+        api.getCatalogEntry('tags', 1),
+        api.getCatalogEntry('tags', 1),
+      ])
       expect(results.map(result => result.status)).toEqual(['rejected', 'rejected'])
       expect(mockFetch).toHaveBeenCalledTimes(1)
 
-      mockFetch.mockResolvedValue(makeMockResponse({ json: () => [{ id: 1, name: 'Tag' }] }))
+      mockFetch.mockResolvedValue(makeMockResponse({
+        json: () => [
+          { id: 1, name: 'Tag' },
+        ],
+      }))
       expect(await api.getCatalogEntry('tags', 1)).toEqual({ name: 'Tag', namePlural: undefined })
     })
 
     it('encodes catalog names in the request path', async () => {
-      mockFetch.mockResolvedValue(makeMockResponse({ json: () => [] }))
+      mockFetch.mockResolvedValue(makeMockResponse({
+        json: () => [],
+      }))
       await makeApi().fetchCatalog('../agencies')
       expect(mockFetch.mock.calls[0][0]).toContain('/catalogs/..%2Fagencies')
     })

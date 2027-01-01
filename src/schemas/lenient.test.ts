@@ -45,7 +45,10 @@ describe('lenient scalars', () => {
     ['', ''],
     [12, '12'],
     [null, null],
-    [{ a: 1 }, FAILS],
+    [
+      { a: 1 },
+      FAILS,
+    ],
   ])('string: %j', (input, expected) => {
     expect(parse(lenientString(z.string()).nullish(), input)).toEqual(expected)
   })
@@ -55,7 +58,9 @@ describe('lenient scalars', () => {
   })
 
   it('leaves missing object keys out', () => {
-    const schema = z.object({ rooms: lenientNumber(z.number().nullable()).nullish() })
+    const schema = z.object({
+      rooms: lenientNumber(z.number().nullable()).nullish(),
+    })
     expect(schema.parse({})).toStrictEqual({})
   })
 })

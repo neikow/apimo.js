@@ -22,7 +22,9 @@ function createClient() {
 
 describe('cache - Redis', () => {
   beforeEach(() => {
-    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.useFakeTimers({
+      toFake: ['Date'],
+    })
   })
 
   afterEach(() => {
@@ -53,7 +55,9 @@ describe('cache - Redis', () => {
     await cache.setEntries('property_type', 'fr', entries)
     await cache.setEntries('tags', 'en', entries)
 
-    expect([...store.keys()]).toEqual([
+    expect([
+      ...store.keys(),
+    ]).toEqual([
       'apimo:catalogs:property_type:en',
       'apimo:catalogs:property_type:fr',
       'apimo:catalogs:tags:en',
@@ -64,7 +68,9 @@ describe('cache - Redis', () => {
     const { client, store } = createClient()
     await new RedisCache(client, { keyPrefix: 'site-a/' }).setEntries('tags', 'en', entries)
 
-    expect([...store.keys()]).toEqual(['site-a/tags:en'])
+    expect([
+      ...store.keys(),
+    ]).toEqual(['site-a/tags:en'])
   })
 
   it('throws CacheExpiredError when the key is missing', async () => {
@@ -120,10 +126,18 @@ describe('cache - Redis', () => {
   })
 
   it('is populated once by an Apimo client', async () => {
-    const fetchMock = vi.fn(async () => Response.json([{ id: 1, name: 'House', name_plurial: 'Houses' }]))
+    const fetchMock = vi.fn(async () => Response.json([
+      { id: 1, name: 'House', name_plurial: 'Houses' },
+    ]))
     vi.stubGlobal('fetch', fetchMock)
     const { client } = createClient()
-    const createApi = () => new Apimo('1', 'token', { catalogs: { cache: { adapter: new RedisCache(client) } } })
+    const createApi = () => new Apimo('1', 'token', {
+      catalogs: {
+        cache: {
+          adapter: new RedisCache(client),
+        },
+      },
+    })
 
     expect(await createApi().getCatalogEntry('property_type', 1)).toEqual({ name: 'House', namePlural: 'Houses' })
     expect(await createApi().getCatalogEntry('property_type', 1)).toEqual({ name: 'House', namePlural: 'Houses' })
