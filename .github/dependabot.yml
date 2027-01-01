@@ -6,6 +6,8 @@ updates:
     schedule:
       interval: weekly # Weekly is better for low-maintenance than daily
     open-pull-requests-limit: 5
+    # Raise the ranges in package.json, not only yarn.lock: consumers never see the lockfile.
+    versioning-strategy: increase
     groups:
       # Group safe updates together to reduce PR noise
       safe-updates:

@@ -1,0 +1,99 @@
+# Releases a patch when the last release allows vulnerable runtime dependencies and main
+# does not: opens a release PR, merges it once CI passes, then tags it, which starts
+# publish.yml. The version goes live after a maintainer approves it on npm.
+#
+# Needs a GitHub App installed on this repository only (Contents and Pull requests:
+# read/write), because events caused by GITHUB_TOKEN do not start CI or publish.yml:
+#   variable RELEASE_APP_CLIENT_ID, secret RELEASE_APP_PRIVATE_KEY
+name: Security Release
+
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: security-release
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+
+      - name: Prepare the release
+        id: release
+        run: node scripts/security-release.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Create app token
+        id: app
+        if: steps.release.outputs.version
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Open the release PR
+        if: steps.release.outputs.version
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          branch="security-release/$VERSION"
+          gh auth setup-git
+          # A closed PR keeps its branch, so a rejected release is not proposed again.
+          if [ -n "$(git ls-remote --heads origin "$branch")" ]; then
+            echo "$branch already exists."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$branch"
+          git commit -am "chore(release): $VERSION"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" --title "chore(release): $VERSION" \
+            --body 'Security release prepared by `security-release.yml`. See the changelog entry in the diff. It merges once CI passes, then waits for approval on npm.'
+          gh pr merge "$branch" --auto --merge
+
+  tag:
+    if: >-
+      github.event_name == 'pull_request' && github.event.pull_request.merged
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.user.type == 'Bot'
+      && startsWith(github.event.pull_request.head.ref, 'security-release/')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Create app token
+        id: app
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+
+      - name: Tag the release
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+          SHA: ${{ github.event.pull_request.merge_commit_sha }}
+        run: gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/v${BRANCH#security-release/}" -f sha="$SHA"
