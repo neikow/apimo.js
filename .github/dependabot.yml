@@ -20,9 +20,9 @@ updates:
       # This prevents one broken major update from blocking everything
     ignore:
       - dependency-name: eslint
-        update-types: [major]
+        update-types: [version-update:semver-major]
       - dependency-name: typescript
-        update-types: [major]
+        update-types: [version-update:semver-major]
 
   # 2. Monitor GitHub Actions (Security & Stability)
   - package-ecosystem: github-actions
